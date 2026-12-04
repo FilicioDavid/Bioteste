@@ -162,6 +162,55 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
 .etq span{display:block;font-size:13px;color:var(--mute)}
 .lj{width:100%;min-width:420px;height:auto;display:block;margin-bottom:10px}
 @media(max-width:700px){.steps{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px}}
+.modes{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:10px;overflow:hidden}
+.modes button{border:0;background:transparent;color:#fff;padding:9px 14px;font-weight:600;font-size:14px;min-height:42px}
+.modes button[aria-pressed=true]{background:#fff;color:var(--vio2)}
+.tgrid{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:24px;align-items:start}
+.tleft{position:sticky;top:12px}
+.mon{background:#0b1016;border-radius:12px;padding:10px 12px;color:#dfe8ef;margin-bottom:12px}
+.ecg{position:relative;height:70px;overflow:hidden;border-bottom:1px solid #1f2a35;margin-bottom:8px}
+.ecg svg{width:200%;height:70px;display:block}
+.ecg span{position:absolute;right:0;top:0;font-size:13px;color:#4be37a;background:#0b1016;padding:0 6px 2px}
+.sweep{animation:sweep 6s linear infinite}
+@keyframes sweep{to{transform:translateX(-300px)}}
+.vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}
+.vit small{display:block;font-size:13px;color:#8da0b1}
+.vit b{font-size:26px;line-height:1.1;font-family:"IBM Plex Mono",monospace;font-weight:500}
+.tbody{max-width:330px;margin-inline:auto;border-radius:12px;overflow:hidden}
+.tbody svg{display:block;width:100%;height:auto}
+.hz{fill:rgba(90,45,130,.18);stroke:var(--vio);stroke-width:2;cursor:pointer}
+.hz:hover{fill:rgba(90,45,130,.4)}
+.site{fill:rgba(232,37,26,.3);stroke:#e8251a}
+.spurt{animation:sp .6s ease-in-out infinite alternate}
+@keyframes sp{from{opacity:.3}to{opacity:1}}
+.thint{background:var(--warnbg);border-radius:8px;padding:8px 12px;font-size:14px;margin:10px 0}
+.linkb{border:0;background:none;color:var(--vio);text-decoration:underline;font-size:14px;padding:0 4px}
+.cpr{border:2px solid #e8251a;border-radius:12px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.cpr small{color:var(--mute);font-size:13px}
+.big2{font-size:20px;padding:18px 40px}
+.agrp{margin-bottom:12px}
+.agrp h4{margin:0 0 6px;font-size:14px;color:var(--vio)}
+.abtns{display:flex;flex-wrap:wrap;gap:6px}
+.ab{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 11px;font-size:14px;text-align:left;min-height:40px}
+.ab:hover{border-color:var(--vio)}
+.ab.on{background:var(--vio);color:var(--bg);border-color:var(--vio)}
+.ab.did{border-color:var(--ok)}
+.ab small{color:var(--mute)}
+.tlog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:340px;overflow:auto}
+.tlog li{font-size:14px;background:var(--panel);border-radius:7px;padding:6px 10px;border-left:3px solid var(--line)}
+.tlog li.ok{border-left-color:var(--ok)}
+.tlog li.bad{border-left-color:var(--bad);background:var(--badbg)}
+.tlog li.meh{border-left-color:#d99a00}
+.checks{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.checks label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);padding:0}
+.cfg input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+.deb{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.deb li{border-left:3px solid var(--ok);padding:4px 10px;font-size:14px}
+.deb li.no{border-left-color:var(--bad)}
+.deb li b{display:block;font-weight:600}
+.deb li span{color:var(--mute)}
+.disp p{margin:0 0 10px}
+@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}.tleft{position:static}}
 @media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.bench{position:static}.stage{max-width:520px;margin-inline:auto}.caption{margin-inline:auto;max-width:520px}.views{justify-content:center}}
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.queue{border-right:0;border-bottom:1px solid var(--line);padding:12px max(4vw,16px)}.qlist{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.qi{flex:none;width:220px;scroll-snap-align:start;border-color:var(--line);background:var(--bg)}}
 @media(max-width:600px){.stats{gap:16px}.stat b{font-size:21px}table{font-size:13px}th,td{padding:6px 4px}.seg button{min-width:32px;padding:6px 7px}.card{padding:14px}}
@@ -176,6 +225,7 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
     <h1>Bioteste · Bancada</h1>
     <p>Simulador de rotina de laboratório de análises clínicas</p>
   </div>
+  <div class="modes" role="group" aria-label="Módulo"><button id="mlab" aria-pressed="true">Laboratório</button><button id="mtr" aria-pressed="false">Trauma · SAMU</button></div>
   <div class="stats" id="stats"></div>
 </header>
 <div class="app">
@@ -185,6 +235,10 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
     <div class="qlist" id="qlist"></div>
   </nav>
   <main class="case" id="case"></main>
+</div>
+<div class="app" id="trauma" hidden>
+  <nav class="queue" aria-label="Ocorrências"><p class="caption" style="margin:0 0 10px">Atendimento pré-hospitalar ao trauma. Casos fictícios, para treino.</p><div class="qlist" id="tlist"></div></nav>
+  <main class="case" id="tcase"></main>
 </div>
 <div class="alarm" id="alarm" hidden></div>
 
@@ -826,7 +880,7 @@ function tick(){
   const t=$('ctimer'),c=byId(cur),w=work[cur];
   if(t&&c.em&&w&&w.t0){const r=c.em-(Date.now()-w.t0)/1000;t.textContent=(r>=0?'Prazo ':'Atrasado ')+fmt(r);t.classList.toggle('late',r<0);t.classList.toggle('warn',r>=0&&r<=20)}
   if(e&&work[e.id]&&work[e.id].t0&&!work[e.id].done&&!work[e.id].warned&&e.em-(Date.now()-work[e.id].t0)/1000<=20){work[e.id].warned=true;alerta()}
-  if(meta.urg&&touched&&!e&&$('alarm').hidden&&nextAt&&Date.now()>nextAt){nextAt=0;trigger()}
+  if(tmode==='lab'&&meta.urg&&touched&&!e&&$('alarm').hidden&&nextAt&&Date.now()>nextAt){nextAt=0;trigger()}
 }
 setInterval(tick,1000);
 
@@ -835,7 +889,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dat
 function openCase(id){cur=id;view=0;restore(id);render();if(innerWidth<1100)$('case').scrollIntoView({behavior:'smooth'})}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  unlock();if(!ALERTA){try{ALERTA=new Audio('alerta.mp3');ALERTA.preload='auto'}catch(e){}}if(!touched){touched=true;if(!nextAt)schedule()}
+  unlock();if(tmode==='tr'||b.id==='mlab'||b.id==='mtr')return;if(!ALERTA){try{ALERTA=new Audio('alerta.mp3');ALERTA.preload='auto'}catch(e){}}if(!touched){touched=true;if(!nextAt)schedule()}
   const c=byId(cur),w=W(cur);
   if(b.id==='assume'){stopSiren();$('alarm').hidden=true;openCase(pending);return}
   if(b.id==='later'){stopSiren();$('alarm').hidden=true;renderTop();return}
@@ -866,6 +920,273 @@ document.addEventListener('click',e=>{
   if(b.id==='redo'){work[cur]=fresh();delete saved[cur];save();view=0;render();return}
   if(b.id==='next'){const list=CASES.filter(x=>filt==='all'||x.s===filt);const nx=list.find(x=>!saved[x.id])||list[(list.findIndex(x=>x.id===cur)+1)%list.length]||CASES[0];openCase(nx.id);return}
 });
+/* =================== MÓDULO TRAUMA · SAMU =================== */
+const REG={
+ cabeca:{n:'Cabeça',s:'<circle cx="150" cy="48" r="32"/>'},
+ pescoco:{n:'Pescoço',s:'<rect x="136" y="78" width="28" height="24" rx="6"/>'},
+ toraxD:{n:'Hemitórax direito',s:'<rect x="100" y="104" width="50" height="92" rx="10"/>'},
+ toraxE:{n:'Hemitórax esquerdo',s:'<rect x="150" y="104" width="50" height="92" rx="10"/>'},
+ abdome:{n:'Abdome',s:'<rect x="104" y="196" width="92" height="70" rx="10"/>'},
+ pelve:{n:'Pelve',s:'<rect x="104" y="266" width="92" height="40" rx="12"/>'},
+ bracoD:{n:'Braço direito',s:'<rect x="66" y="108" width="32" height="92" rx="14"/>'},
+ antebracoD:{n:'Antebraço direito',s:'<rect x="54" y="202" width="30" height="96" rx="13"/>'},
+ bracoE:{n:'Braço esquerdo',s:'<rect x="202" y="108" width="32" height="92" rx="14"/>'},
+ antebracoE:{n:'Antebraço esquerdo',s:'<rect x="216" y="202" width="30" height="96" rx="13"/>'},
+ coxaD:{n:'Coxa direita',s:'<rect x="106" y="308" width="42" height="112" rx="16"/>'},
+ coxaE:{n:'Coxa esquerda',s:'<rect x="152" y="308" width="42" height="112" rx="16"/>'},
+ pernaD:{n:'Perna direita',s:'<rect x="110" y="424" width="36" height="120" rx="14"/>'},
+ pernaE:{n:'Perna esquerda',s:'<rect x="154" y="424" width="36" height="120" rx="14"/>'}
+};
+const SITES={esterno:{n:'Metade inferior do esterno',x:150,y:168,r:11},eic2D:{n:'2º EIC, linha hemiclavicular direita',x:126,y:122,r:8},eic2E:{n:'2º EIC, linha hemiclavicular esquerda',x:174,y:122,r:8},eic5D:{n:'5º EIC, linha axilar anterior direita',x:104,y:178,r:8},eic5E:{n:'5º EIC, linha axilar anterior esquerda',x:196,y:178,r:8}};
+const ACT=[
+ {g:'Cena',a:[['cena','Avaliar segurança da cena e usar EPI'],['apoio','Pedir apoio (USA, bombeiros, polícia)'],['regula','Passar o caso à regulação médica']]},
+ {g:'X · Hemorragia exsanguinante',a:[['pressao','Compressão direta na ferida',1],['torniq','Aplicar torniquete',1],['empac','Empacotar ferida com gaze hemostática',1],['estab','Estabilizar objeto encravado com curativo volumoso',1],['remover','Retirar o objeto encravado',1]]},
+ {g:'A · Via aérea e coluna cervical',a:[['jaw','Anteriorizar a mandíbula (jaw thrust)'],['hiperext','Inclinar a cabeça e elevar o queixo'],['aspira','Aspirar a via aérea'],['guedel','Cânula orofaríngea (Guedel)'],['colar','Colar cervical e restrição de movimento da coluna'],['prancha','Prancha longa / maca a vácuo']]},
+ {g:'B · Respiração',a:[['o2','O₂ em máscara não reinalante 15 L/min'],['bvm','Ventilar com bolsa-válvula-máscara'],['selo','Curativo oclusivo valvulado (selo torácico)',1],['desc','Descompressão torácica com agulha',1]]},
+ {g:'C · Circulação',a:[['acesso','Dois acessos calibrosos (ou intraósseo)'],['soro','Ringer lactato: bolus de 250 mL'],['txa','Ácido tranexâmico 1 g IV em 10 min'],['cinta','Cinta pélvica na altura dos trocânteres',1],['rcp','Compressões torácicas',1],['adrena','Adrenalina 1 mg IV/IO'],['desfib','Desfibrilar (choque)']]},
+ {g:'D e E · Neurológico e exposição',a:[['glasgow','Avaliar Glasgow'],['pupilas','Avaliar pupilas'],['hgt','Glicemia capilar'],['manta','Expor, inspecionar e cobrir com manta térmica']]}
+];
+const ACTN=Object.fromEntries(ACT.flatMap(g=>g.a.map(a=>[a[0],a[1]])));
+const XORD=['pressao','torniq','empac','estab','cinta'],AORD=['jaw','guedel','aspira','colar'],BORD=['o2','bvm','selo','desc'],CORD=['acesso','soro','txa'];
+const TRAUMA=[
+{id:'TR-01',t:'Colisão moto x carro',vit:'Lucas M., 24 anos, M',nat:0,mec:0,desp:'Motociclista com capacete colidiu com carro a cerca de 60 km/h. Está no asfalto, consciente, gritando de dor. Trânsito ainda passando ao lado.',
+ wounds:[{r:'coxaD',art:1,l:'Fratura exposta de fêmur direito com sangramento em jato'}],init:{loss:1000,bleed:3,gcs:14,fr:26,spo2:94,pneumo:0},
+ need:{cena:'Via com trânsito: sinalizar e garantir a segurança antes de tudo.',torniq:'Sangramento arterial de membro: torniquete 5–7 cm acima da ferida, nunca sobre a articulação.',acesso:'Acesso venoso para volume e medicação.',txa:'Choque hemorrágico com menos de 3 h: ácido tranexâmico 1 g IV em 10 min.',o2:'Choque reduz a oferta de O₂.',colar:'Cinemática de alta energia: restrição de movimento da coluna.',glasgow:'Registrar o nível de consciência.',manta:'Hipotermia piora a coagulopatia (tríade letal).',regula:'Toda conduta do SAMU passa pela regulação médica, que define o destino.'},
+ bad:{guedel:'Paciente com Glasgow 14 não tolera Guedel: provoca vômito e aspiração.',hiperext:'No trauma, inclinar a cabeça pode lesar a medula. Use a anteriorização da mandíbula.',adrena:'Adrenalina não trata choque hemorrágico; só é indicada na PCR.',desfib:'Não há ritmo chocável.',desc:'Não há pneumotórax hipertensivo: a punção causa um pneumotórax.'},
+ les:['Fratura exposta de fêmur direito','Choque hemorrágico','TCE grave','Pneumotórax hipertensivo','Fratura de pelve'],lesOk:[0,1]},
+{id:'TR-02',t:'Ferimento por arma de fogo',vit:'Rafael S., 31 anos, M',nat:1,mec:1,desp:'Baleado no peito durante assalto. A polícia está no local. Vítima sentada no chão, muito ansiosa e com falta de ar. Ferida faz barulho de “sopro” ao respirar.',
+ wounds:[{r:'toraxE',chest:1,l:'Ferida torácica aspirativa no hemitórax esquerdo'}],init:{loss:700,bleed:.6,gcs:15,fr:34,spo2:94,pneumo:1,side:'E',open:1},
+ need:{cena:'Cena de violência: entrar só com a polícia liberando o local.',selo:'Ferida aspirativa: curativo oclusivo valvulado (ou de três pontas).',desc:'Hipotensão, jugular túrgida, MV abolido e desvio de traqueia: pneumotórax hipertensivo. Descomprimir do lado lesado.',o2:'Hipoxemia grave.',acesso:'Acesso venoso.',regula:'Regulação médica define o hospital com cirurgia torácica.',glasgow:'Registrar o nível de consciência.'},
+ bad:{guedel:'Paciente consciente não tolera Guedel.',adrena:'Adrenalina só na PCR.',desfib:'Não há ritmo chocável.',hiperext:'Manobra inadequada no trauma.',torniq:'Não há sangramento de membro.'},
+ les:['Ferida torácica aspirativa','Pneumotórax hipertensivo à esquerda','Fratura de fêmur','Tamponamento cardíaco confirmado','Evisceração'],lesOk:[0,1]},
+{id:'TR-03',t:'Ferimento por arma branca',vit:'Juliana R., 27 anos, F',nat:2,mec:2,desp:'Esfaqueada durante briga. A faca continua cravada no abdome, no quadrante superior esquerdo. Consciente, pálida, suando frio. Polícia no local.',
+ wounds:[{r:'abdome',knife:1,l:'Faca encravada no quadrante superior esquerdo do abdome'}],init:{loss:1100,bleed:1.2,gcs:15,fr:24,spo2:96,pneumo:0},
+ need:{cena:'Cena de violência: aguardar liberação policial.',estab:'Objeto encravado nunca se retira em campo: estabilize com curativo volumoso.',acesso:'Acesso venoso.',txa:'Hemorragia interna com choque: ácido tranexâmico.',o2:'Choque reduz a oferta de O₂.',manta:'Prevenir hipotermia.',regula:'Destino: centro de trauma com cirurgia de urgência.',glasgow:'Registrar o nível de consciência.'},
+ bad:{remover:'Retirar a faca libera o tamponamento e pode matar por hemorragia. Só no centro cirúrgico.',torniq:'Torniquete não se aplica a tronco.',adrena:'Adrenalina só na PCR.',desfib:'Não há ritmo chocável.',guedel:'Paciente consciente não tolera Guedel.',hiperext:'Manobra inadequada no trauma.'},
+ les:['Ferimento penetrante abdominal com objeto encravado','Choque hemorrágico','Evisceração','Pneumotórax hipertensivo','TCE'],lesOk:[0,1]},
+{id:'TR-04',t:'Queda de altura',vit:'Sebastião P., 46 anos, M',nat:3,mec:3,desp:'Pedreiro caiu de andaime de cerca de 6 m e bateu a cabeça e o quadril. Não responde direito, ronca ao respirar. Colegas tentaram sentá-lo.',
+ wounds:[{r:'cabeca',l:'Hematoma e corte no couro cabeludo; pupila direita dilatada'},{r:'pelve',pelvis:1,l:'Dor e instabilidade da pelve'}],init:{loss:1200,bleed:1.6,gcs:8,fr:10,spo2:90,pneumo:0,tce:1,snore:1},
+ need:{cena:'Obra: checar riscos (material caindo, eletricidade).',colar:'Queda > 3 m: restrição de movimento da coluna.',jaw:'Roncos = obstrução pela língua: anteriorizar a mandíbula sem mexer no pescoço.',aspira:'Sangue e secreção na via aérea.',guedel:'Glasgow 8 sem reflexo de vômito: Guedel mantém a via aérea.',bvm:'FR 10 e SpO₂ baixa: ventilação assistida.',cinta:'Pelve instável: cinta na altura dos trocânteres.',acesso:'Acesso venoso.',soro:'No TCE, a meta é PAS ≥ 110 mmHg: hipotensão dobra a mortalidade.',glasgow:'Glasgow 8 = TCE grave.',pupilas:'Anisocoria sugere herniação.',hgt:'Excluir hipoglicemia como causa do rebaixamento.',prancha:'Transporte com restrição de coluna.',regula:'Destino: centro de trauma com neurocirurgia.'},
+ bad:{hiperext:'Inclinar a cabeça pode completar uma lesão medular.',adrena:'Adrenalina só na PCR.',desfib:'Não há ritmo chocável.',desc:'Não há pneumotórax hipertensivo.',torniq:'Não há sangramento de membro.'},
+ les:['TCE grave com anisocoria','Fratura de pelve instável','Fratura exposta de fêmur','Ferida torácica aspirativa','Obstrução de via aérea por queda da língua'],lesOk:[0,1,4]},
+{id:'TR-05',t:'Colisão com PCR',vit:'Marta L., 38 anos, F',nat:0,mec:4,desp:'Carro bateu de frente em árvore; motorista sem cinto, retirada pelos bombeiros. Ao chegar, não responde e não respira. Monitor com atividade elétrica, mas sem pulso. Tórax direito não expande, jugulares túrgidas.',
+ wounds:[{r:'toraxD',l:'Contusão no hemitórax direito, enfisema subcutâneo'}],init:{loss:600,bleed:0,gcs:3,fr:0,spo2:0,pneumo:1,side:'D',arrest:1},
+ need:{cena:'Bombeiros liberaram o veículo; confirmar a segurança.',rcp:'PCR: compressões de qualidade (100–120/min, 5–6 cm) na metade inferior do esterno.',bvm:'Ventilar 30:2 com bolsa-válvula-máscara.',acesso:'Acesso intraósseo é o mais rápido na PCR.',adrena:'AESP: adrenalina 1 mg IV/IO a cada 3–5 min.',desc:'Causa reversível (Ts): pneumotórax hipertensivo à direita. Descomprimir.',regula:'Regulação médica acompanha a PCR e define o destino.'},
+ bad:{desfib:'AESP não é ritmo chocável: choque não ajuda e atrasa as compressões.',hiperext:'Manobra inadequada no trauma.',torniq:'Não há sangramento de membro.'},
+ les:['PCR em AESP','Pneumotórax hipertensivo à direita','Fratura de fêmur','Ferimento penetrante abdominal','Choque hemorrágico grave'],lesOk:[0,1]}
+];
+const NAT=['Acidente de trânsito','Ferimento por arma de fogo (FAF)','Ferimento por arma branca (FAB)','Queda de altura','Agressão física'];
+const MEC=['Colisão motocicleta x automóvel','Projétil de arma de fogo em tórax','Arma branca em abdome','Queda de cerca de 6 m','Colisão frontal de automóvel, sem cinto'];
+let tmode='lab',tcur=TRAUMA[0].id,TS={},tsaved=load('bioteste-trauma',{}),tTimer=null;
+const tsave=()=>store('bioteste-trauma',tsaved);
+const tfresh=c=>({t:0,run:false,done:false,loss:c.init.loss,bleed:c.init.bleed,fluid:0,o2:0,vent:0,airway:0,pneumo:c.init.pneumo,open:c.init.open||0,arrest:c.init.arrest||0,rosc:0,did:{},log:[],harm:[],tgt:null,tq:null,cpr:null,cprQ:[],epi:[],cycles:0,end:null,rep:{}});
+const TW=id=>TS[id]||(TS[id]=tfresh(TRAUMA.find(x=>x.id===id)));
+const clock=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.round(s%60)).padStart(2,'0')}`;
+function vitals(c,s){
+  if(s.arrest&&!s.rosc)return{fc:0,pas:0,pad:0,spo2:null,fr:s.vent?'BVM':0,rit:'AESP (sem pulso)',gcs:3};
+  const eff=Math.max(0,s.loss-s.fluid*.6);
+  let fc=Math.round(Math.min(160,78+eff/22)),pas=Math.round(125-Math.max(0,eff-500)/15),spo2=(s.rosc?84:c.init.spo2)+(s.o2?5:0)+(s.vent?6:0);
+  if(s.pneumo){pas-=22;fc+=12;spo2-=8}
+  if(s.open&&!s.did.selo)spo2-=4;
+  if(c.init.snore&&!s.airway)spo2-=5;
+  if(s.rosc){fc=Math.max(fc,118);pas=Math.min(pas,92)}
+  spo2=Math.max(62,Math.min(99,Math.round(spo2)));
+  return{fc,pas,pad:Math.round(pas*.62),spo2,fr:s.vent?'BVM':c.init.fr,rit:fc>100?'Taquicardia sinusal':'Ritmo sinusal',gcs:c.init.gcs};
+}
+function tlog(s,txt,cls=''){s.log.unshift({t:s.t,txt,cls})}
+function ttick(){
+  const c=TRAUMA.find(x=>x.id===tcur),s=TW(tcur);if(!s.run||s.done)return;
+  s.t+=6;s.loss+=s.bleed*6;
+  if(!s.arrest&&s.pneumo&&s.t>150&&!s.did.desc&&c.init.pneumo){s.arrest=1;tlog(s,'Paciente evoluiu para PCR em AESP: pneumotórax hipertensivo não tratado.','bad');beep()}
+  const v=vitals(c,s);
+  if(!s.arrest&&v.pas<52){s.arrest=1;s.rosc=0;tlog(s,'Paciente evoluiu para PCR em AESP por choque hemorrágico.','bad');beep()}
+  trender(true);
+}
+function tCanROSC(c,s){const hyp=c.init.bleed>0||c.init.loss>1500;const fixedP=!s.pneumo,fixedB=s.bleed<.3&&(s.fluid>=500||!hyp);return fixedP&&fixedB&&s.cycles>=2&&(s.epi.length||c.id!=='TR-05')}
+function act(k,region){
+  const c=TRAUMA.find(x=>x.id===tcur),s=TW(tcur);if(s.done)return;
+  if(!s.run){s.run=true}
+  if(!s.did.cena&&k!=='cena'&&!s.log.some(l=>l.cena)){s.harm.push(['semcena','Agiu antes de avaliar a segurança da cena: a primeira vítima não pode ser a equipe.']);s.log.push({cena:1,t:-1,txt:''})}
+  const W1=c.wounds.find(w=>w.r===region),first=!s.did[k];
+  const ok=(txt)=>{s.did[k]=(s.did[k]||0)+1;tlog(s,txt,'ok')},bad=(txt,key=k)=>{if(!s.harm.some(h=>h[0]===key))s.harm.push([key,txt]);s.did[k]=(s.did[k]||0)+1;tlog(s,txt,'bad')},meh=txt=>tlog(s,txt,'meh');
+  const needAcc=()=>{if(!s.did.acesso){meh('Sem acesso venoso ou intraósseo: não é possível administrar.');return true}return false};
+  switch(k){
+   case 'torniq':{if(!region)return;const w=c.wounds.find(x=>x.art);const limb=w&&w.r.replace(/[DE]$/,'').replace('perna','coxa').replace('antebraco','braco');
+    if(w&&(region===w.r||(region.startsWith('coxa')&&w.r==='perna'+region.slice(-1))||(region.startsWith('braco')&&w.r==='antebraco'+region.slice(-1)))&&region.slice(-1)===w.r.slice(-1)){s.bleed=0;s.tq=s.t;ok(`Torniquete em ${REG[region].n.toLowerCase()} às ${clock(s.t)}. Sangramento cessou. Anote o horário.`)}
+    else if(w&&region.slice(-1)===w.r.slice(-1)&&REG[region]){meh(`Torniquete em ${REG[region].n.toLowerCase()} fica abaixo da lesão: não controla o sangramento.`);s.harm.push(['tqerr','Torniquete aplicado em local errado.'])}
+    else bad(c.bad.torniq||'Torniquete sem indicação neste local.');break}
+   case 'pressao':{if(!region)return;if(W1&&(W1.art||W1.knife)){s.bleed=Math.max(s.bleed*.5,W1.knife?s.bleed*.8:0);ok(`Compressão direta em ${REG[region].n.toLowerCase()}: reduz o sangramento enquanto prepara a conduta definitiva.`)}else meh('Não há ferida sangrante nesse ponto.');break}
+   case 'empac':{if(!region)return;if(W1&&W1.art)meh('Em membro, o torniquete é mais eficaz que o empacotamento.');else meh('Empacotamento é para feridas juncionais (axila, virilha, pescoço).');break}
+   case 'estab':{if(!region)return;if(W1&&W1.knife){s.bleed*=.6;ok('Faca estabilizada com curativo volumoso, sem retirar.')}else meh('Não há objeto encravado aí.');break}
+   case 'remover':{if(!region)return;if(W1&&W1.knife){s.bleed+=4;bad(c.bad.remover)}else meh('Não há objeto encravado aí.');break}
+   case 'cinta':{if(!region)return;if(region==='pelve'&&c.wounds.some(w=>w.pelvis)){s.bleed=Math.max(0,s.bleed-1.3);ok('Cinta pélvica nos trocânteres: fecha o anel pélvico e reduz o sangramento.')}else if(region==='pelve')meh('Sem sinais de fratura pélvica.');else meh('A cinta vai na altura dos trocânteres maiores.');break}
+   case 'selo':{if(!region)return;if(W1&&W1.chest){s.open=0;ok('Curativo oclusivo valvulado na ferida torácica. Fique atento a sinais de hipertensivo.')}else meh('Não há ferida torácica aberta aí.');break}
+   case 'desc':{if(!region)return;const side=region.slice(-1);if(!c.init.pneumo){bad(c.bad.desc||'Sem indicação de descompressão.');break}
+    if(side!==c.init.side){bad('Descompressão do lado errado: cria um novo pneumotórax e não alivia o hipertensivo.','descerr');break}
+    s.pneumo=0;ok(`Descompressão no ${SITES[region].n}: saída de ar sob pressão.${region.startsWith('eic5')?' (ATLS 10ª ed. prefere o 5º EIC na linha axilar anterior/média em adultos.)':''}`);break}
+   case 'rcp':{if(!region)return;if(!s.arrest||s.rosc){bad('Compressões em paciente com pulso são contraindicadas.');break}if(region!=='esterno'){meh('Posição das mãos errada: centro do tórax, metade inferior do esterno.');break}s.cpr={n:0,times:[],vent:false};tlog(s,'Mãos na metade inferior do esterno. Comprima no ritmo (botão ou barra de espaço).','ok');break}
+   case 'adrena':{if(needAcc())break;if(!s.arrest||s.rosc){bad(c.bad.adrena||'Adrenalina só é indicada na PCR.');break}const last=s.epi[s.epi.length-1];if(last!=null&&s.t-last<180){meh(`Adrenalina repetida antes de 3 min (última às ${clock(last)}).`);s.harm.push(['epi3','Adrenalina repetida antes do intervalo de 3–5 min.'])}s.epi.push(s.t);ok(`Adrenalina 1 mg IV/IO às ${clock(s.t)}, seguida de flush de 20 mL.`);break}
+   case 'desfib':bad(c.bad.desfib||'Sem ritmo chocável.');break;
+   case 'soro':{if(needAcc())break;const v=vitals(c,s),target=c.init.tce?110:90;if(!s.arrest&&v.pas>=target+10){bad(`PAS ${v.pas} mmHg: acima da meta (${target}). Volume em excesso dilui fatores e aumenta o sangramento (hipotensão permissiva).`,'soroexc')}else{s.fluid+=250;ok(`Bolus de 250 mL de Ringer lactato (total ${s.fluid} mL). Reavaliar.`)}break}
+   case 'txa':{if(needAcc())break;if(s.did.txa){meh('Ácido tranexâmico já administrado.');break}if(c.need.txa||c.init.loss>=1000){ok('Ácido tranexâmico 1 g IV em 10 min.')}else meh('Sem choque hemorrágico importante.');break}
+   case 'acesso':ok(s.arrest?'Acesso intraósseo na tíbia proximal.':'Dois acessos venosos calibrosos (14–16G).');break;
+   case 'o2':s.o2=1;ok('O₂ 15 L/min em máscara não reinalante.');break;
+   case 'bvm':s.vent=1;s.o2=1;ok('Ventilação com bolsa-válvula-máscara e O₂.');break;
+   case 'jaw':s.airway=Math.max(s.airway,1);ok('Mandíbula anteriorizada, coluna alinhada.');break;
+   case 'guedel':if(c.init.gcs>8&&!s.arrest){bad(c.bad.guedel||'Paciente consciente não tolera Guedel.')}else{s.airway=2;ok('Cânula orofaríngea do tamanho correto.')}break;
+   case 'hiperext':bad(c.bad.hiperext||'Manobra contraindicada no trauma.');break;
+   case 'aspira':ok('Via aérea aspirada.');break;
+   case 'glasgow':ok(`Glasgow ${vitals(c,s).gcs}.`);break;
+   case 'pupilas':ok(c.init.tce?'Anisocoria: pupila direita midriática e pouco reativa.':s.arrest?'Pupilas médias, pouco reativas.':'Pupilas isocóricas e fotorreagentes.');break;
+   case 'hgt':ok('Glicemia capilar 132 mg/dL.');break;
+   default:ok(ACTN[k]+'.');
+  }
+  if(c.bad[k]&&!['torniq','desc','guedel','adrena','soro','remover'].includes(k)&&!s.harm.some(h=>h[0]===k)){s.harm.push([k,c.bad[k]]);s.log[0].cls='bad';s.log[0].txt=c.bad[k]}
+  s.tgt=null;trender();
+}
+function compress(){
+  const s=TW(tcur);if(!s.cpr||s.cpr.vent||s.done)return;const now=performance.now();s.cpr.times.push(now);s.cpr.n++;
+  if(s.cpr.n>=30){const ts=s.cpr.times,iv=[];for(let i=1;i<ts.length;i++)iv.push(ts[i]-ts[i-1]);const med=iv.sort((a,b)=>a-b)[Math.floor(iv.length/2)];const rate=Math.round(60000/med);s.cprQ.push(rate);s.cpr.vent=true;s.cpr.rate=rate;tlog(s,`30 compressões a ${rate}/min ${rate>=100&&rate<=120?'(adequado)':rate<100?'(lento: alvo 100–120/min)':'(rápido demais: alvo 100–120/min)'}. Faça 2 ventilações.`,rate>=100&&rate<=120?'ok':'meh');s.did.rcp=(s.did.rcp||0)+1}
+  trender();
+}
+function ventCPR(){const c=TRAUMA.find(x=>x.id===tcur),s=TW(tcur);if(!s.cpr||!s.cpr.vent)return;s.vent=1;s.did.bvm=(s.did.bvm||0)+1;s.cycles++;s.t+=24;tlog(s,`2 ventilações. Ciclo ${s.cycles} concluído.`,'ok');s.cpr={n:0,times:[],vent:false};trender()}
+function pulseCheck(){const c=TRAUMA.find(x=>x.id===tcur),s=TW(tcur);if(!s.arrest||s.rosc)return;s.cpr=null;
+  if(tCanROSC(c,s)){s.rosc=1;tlog(s,'Pulso central presente: retorno da circulação espontânea (RCE)! Manter ventilação e preparar transporte.','ok')}
+  else{const why=s.pneumo?'Causa reversível ainda não tratada.':s.cycles<2?'Faça ao menos 2 ciclos de 30:2 antes de checar.':(c.id==='TR-05'&&!s.epi.length)?'Ainda sem adrenalina.':s.bleed>=.3?'Hemorragia ainda não controlada.':'Volume insuficiente.';tlog(s,'Sem pulso: AESP. Retome as compressões imediatamente. '+why,'meh')}
+  trender()}
+function finish(){const s=TW(tcur);s.run=false;s.end=s.t;s.alive=!s.arrest||s.rosc;tlog(s,s.alive?'Transporte iniciado ao hospital de referência.':'Transporte em PCR.','');s.stage='rep';trender()}
+
+/* ---------- desenho do corpo e monitor ---------- */
+function bodySvg(c,s){
+  const tg=s.tgt,regs=Object.entries(REG);
+  const wounds=c.wounds.map(w=>{const b=REG[w.r].s.match(/x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"|cx="(\d+)" cy="(\d+)"/);const cx=b[1]?+b[1]+(+b[3])/2:+b[5],cy=b[1]?+b[2]+(+b[4])/2:+b[6];
+    return w.knife?`<line x1="${cx-6}" y1="${cy+6}" x2="${cx+30}" y2="${cy-30}" stroke="#8d99a6" stroke-width="5" stroke-linecap="round"/><rect x="${cx+24}" y="${cy-44}" width="10" height="20" rx="3" fill="#3b2a1c" transform="rotate(45 ${cx+29} ${cy-34})"/><circle cx="${cx-4}" cy="${cy+4}" r="7" fill="#a3121f"/>`
+    :w.pelvis?`<path d="M${cx-30} ${cy} q30 14 60 0" stroke="#7d4a9e" stroke-width="5" fill="none" opacity=".7"/>`
+    :`<ellipse cx="${cx}" cy="${cy}" rx="${w.art?9:8}" ry="${w.art?6:5}" fill="#a3121f"/>${w.art&&s.bleed>0?`<path d="M${cx+6} ${cy-2} q14 -10 24 -2 M${cx+6} ${cy+2} q16 2 22 12" stroke="#c8102e" stroke-width="3" fill="none" class="spurt"/>`:''}`}).join('');
+  const tqm=s.tq!=null?(()=>{const w=c.wounds.find(x=>x.art),b=REG[w.r].s.match(/x="(\d+)" y="(\d+)" width="(\d+)"/);return`<rect x="${+b[1]-3}" y="${+b[2]+14}" width="${+b[3]+6}" height="9" rx="3" fill="#1d1530"/><text x="${+b[1]+(+b[3])+8}" y="${+b[2]+22}" font-size="12" font-family="IBM Plex Mono,monospace" fill="var(--ink)">TQ ${clock(s.tq)}</text>`})():'';
+  const siteMode=tg==='desc'||tg==='rcp';
+  return `<svg viewBox="0 0 300 560" role="img" aria-label="Corpo da vítima, vista anterior">
+  <rect width="300" height="560" fill="var(--bench)"/>
+  <g fill="#e6bf9f" stroke="#a77a5a" stroke-width="2">${regs.map(([k,r])=>r.s).join('')}</g>
+  <g stroke="#a77a5a" stroke-width="1.2" fill="none" opacity=".6"><path d="M150 112 v82"/><path d="M116 130 q34 -10 68 0"/><path d="M118 150 q32 -8 64 0"/></g>
+  ${s.did.colar?'<rect x="132" y="80" width="36" height="20" rx="5" fill="#f2a33a" stroke="#b36b10"/>':''}
+  ${s.did.selo?(()=>{const w=c.wounds.find(x=>x.chest);return w?'<rect x="158" y="128" width="30" height="30" rx="3" fill="#cfe3ef" stroke="#6b8fa6" opacity=".9"/>':''})():''}
+  ${s.did.cinta?'<rect x="100" y="282" width="100" height="16" rx="5" fill="#1d1530" opacity=".85"/>':''}
+  ${s.did.estab?'<circle cx="150" cy="231" r="16" fill="#fff" stroke="#bbb" opacity=".9"/>':''}
+  ${wounds}${tqm}
+  <text x="34" y="30" font-size="16" font-weight="700" fill="var(--mute)" font-family="IBM Plex Sans,sans-serif">D</text><text x="258" y="30" font-size="16" font-weight="700" fill="var(--mute)" font-family="IBM Plex Sans,sans-serif">E</text>
+  ${tg&&tg!=='desc'?`<g class="hit">${regs.map(([k,r])=>r.s.replace(/^<(\w+)/,`<$1 data-reg="${k}" class="hz"`)).join('')}</g>`:''}
+  ${siteMode?Object.entries(SITES).filter(([k])=>tg==='rcp'?k==='esterno':k!=='esterno').map(([k,p])=>`<circle data-reg="${k}" class="hz site" cx="${p.x}" cy="${p.y}" r="${p.r+4}"/>`).join(''):''}
+  </svg>`;
+}
+function monitorHtml(c,s){
+  const v=vitals(c,s),ar=s.arrest&&!s.rosc,hr=ar?42:v.fc||0,per=Math.max(22,Math.round(3600/Math.max(hr,30)));
+  let d='M0 40';for(let x=0;x<600;x+=per){d+=` L${x+per*.3} 40 L${x+per*.36} ${ar?34:36} L${x+per*.42} 40 L${x+per*.5} ${ar?22:6} L${x+per*.56} ${ar?58:62} L${x+per*.62} 40 L${x+per*.78} ${ar?40:33} L${x+per*.9} 40 L${x+per} 40`}
+  return `<div class="mon"><div class="ecg"><svg viewBox="0 0 600 70" preserveAspectRatio="none"><g class="sweep"><path d="${d}" stroke="#4be37a" stroke-width="2" fill="none"/></g></svg><span>${v.rit}</span></div>
+  <div class="vit"><div><small>FC</small><b style="color:#4be37a">${v.fc||'--'}</b></div><div><small>PA</small><b style="color:#ff6b6b">${v.pas?v.pas+'/'+v.pad:'--/--'}</b></div><div><small>SpO₂</small><b style="color:#5ec8ff">${v.spo2??'--'}</b></div><div><small>FR</small><b style="color:#ffd166">${v.fr}</b></div><div><small>Glasgow</small><b>${s.did.glasgow?v.gcs:'?'}</b></div><div><small>Cena</small><b class="mono">${clock(s.t)}</b></div></div></div>`;
+}
+
+/* ---------- ficha e correção ---------- */
+const PROCS=['cena','torniq','pressao','estab','cinta','selo','desc','jaw','guedel','aspira','colar','prancha','o2','bvm','acesso','soro','txa','rcp','adrena','manta','hgt','regula'];
+function tgrade(c,s){
+  const need=Object.keys(c.need),done=need.filter(k=>s.did[k]),miss=need.filter(k=>!s.did[k]);
+  const cond=Math.round(40*done.length/need.length);
+  const idx=k=>s.log.slice().reverse().findIndex(l=>l.txt&&l.txt.length&&s.did[k]);
+  const ordErr=[];const firstT=k=>{const e=s.log.slice().reverse().find(l=>l.k===k);return e?e.t:null};
+  const harmP=Math.min(30,s.harm.length*8);
+  const out=s.alive?15:0;
+  const r=s.rep,R=[];const chk=(ok,lab,right)=>{R.push([ok,lab,right]);return ok?1:0};
+  const v0=(()=>{const t=tfresh(c);return vitals(c,t)})();
+  let pts=0,tot=0;const add=x=>{pts+=x;tot++};
+  add(chk(r.nat==c.nat,'Natureza do evento',NAT[c.nat]));
+  add(chk(r.mec==c.mec,'Cinemática',MEC[c.mec]));
+  add(chk(+r.gcs===c.init.gcs,'Glasgow inicial',String(c.init.gcs)));
+  add(chk(Math.abs((+r.fc||0)-(v0.fc||0))<=10,'FC inicial',String(v0.fc||0)));
+  add(chk(Math.abs((+r.pas||0)-(v0.pas||0))<=10,'PAS inicial',String(v0.pas||0)));
+  add(chk(Math.abs((+r.spo2||0)-(v0.spo2||0))<=3,'SpO₂ inicial',v0.spo2==null?'0 (sem leitura)':String(v0.spo2)));
+  const lesSel=c.les.map((_,i)=>!!(r.les||{})[i]);add(chk(lesSel.every((x,i)=>x===c.lesOk.includes(i)),'Lesões identificadas',c.lesOk.map(i=>c.les[i]).join('; ')));
+  const procReal=PROCS.filter(k=>s.did[k]),procSel=PROCS.filter(k=>(r.proc||{})[k]);add(chk(procReal.length===procSel.length&&procReal.every(k=>procSel.includes(k)),'Procedimentos (devem refletir o que foi feito)',procReal.map(k=>ACTN[k]).join('; ')||'nenhum'));
+  add(chk(s.tq==null?!r.tq:(()=>{const m=/(\d+):(\d+)/.exec(r.tq||'');return m&&Math.abs((+m[1])*60+(+m[2])-s.tq)<=30})(),'Horário do torniquete',s.tq==null?'não se aplica (em branco)':clock(s.tq)));
+  add(chk(+r.vol===s.fluid,'Volume de cristaloide (mL)',String(s.fluid)));
+  add(chk(s.did.txa?r.txa==='0':!r.txa||r.txa==='',`Ácido tranexâmico`,s.did.txa?'1 g IV em 10 min':'não administrado'));
+  add(chk(s.epi.length?r.adr==='0'&&+r.adrn===s.epi.length:(!r.adr||r.adr==='')&&!+r.adrn,'Adrenalina',s.epi.length?`1 mg IV/IO, ${s.epi.length} dose(s)`:'não administrada'));
+  add(chk(r.dest==='0','Destino','Hospital de referência em trauma, definido pela regulação'));
+  const rep=Math.round(30*pts/tot);
+  const cpr=s.cprQ.length?Math.round(100*s.cprQ.filter(x=>x>=100&&x<=120).length/s.cprQ.length):null;
+  return{cond,done,miss,harmP,out,rep,R,cpr,total:Math.max(0,Math.min(100,cond+out+rep+15-harmP))};
+}
+
+/* ---------- render do módulo ---------- */
+let tLastArrest=null;
+function trender(fromTick){
+  const c=TRAUMA.find(x=>x.id===tcur),s=TW(tcur);
+  if(fromTick&&tLastArrest===(s.arrest&&!s.rosc)&&$('tmon')){$('tmon').innerHTML=monitorHtml(c,s);return}
+  tLastArrest=s.arrest&&!s.rosc;
+  $('tlist').innerHTML=TRAUMA.map(x=>{const r=tsaved[x.id];return`<button class="qi" data-tc="${x.id}" aria-current="${x.id===tcur}"><span class="cap" style="background:#c8102e"></span><span><strong>${x.t}</strong><small>${x.vit.split(',')[0]} · <span class="mono">${x.id}</span></small></span>${r!=null?`<span class="badge ${r>=80?'b-ok':'b-mid'}">${r}%</span>`:'<span class="badge b-new">novo</span>'}</button>`}).join('');
+  const g=s.done?tgrade(c,s):null,live=!s.stage&&!s.done,ar=s.arrest&&!s.rosc;
+  const logs=s.log.filter(l=>l.txt).map(l=>`<li class="${l.cls}"><span class="mono">${clock(l.t)}</span> ${l.txt}</li>`).join('');
+  const hint=s.tgt?`<p class="thint">${s.tgt==='desc'?'Clique no ponto de punção (2º EIC hemiclavicular ou 5º EIC axilar anterior).':s.tgt==='rcp'?'Clique onde posicionar as mãos.':'Clique na região do corpo onde aplicar: '+ACTN[s.tgt].toLowerCase()+'.'} <button class="linkb" id="tcancel">Cancelar</button></p>`:'';
+  const cpr=s.cpr&&live?`<div class="cpr"><b>Compressões ${s.cpr.vent?'concluídas':s.cpr.n+'/30'}</b>${s.cpr.vent?`<button class="btn" id="tvent">2 ventilações com BVM</button>`:`<button class="btn red big2" id="tpush">Comprimir</button><small>Toque no ritmo de 100–120 por minuto (ou barra de espaço). Profundidade 5–6 cm, retorno total do tórax.</small>`}</div>`:'';
+  const rp=s.rep,sel=(k,opts,ph='Escolha…')=>`<select data-rp="${k}" id="rp-${k}"><option value="">${ph}</option>${opts.map((o,i)=>`<option value="${i}" ${rp[k]===String(i)?'selected':''}>${o}</option>`).join('')}</select>`,num=(k,ph)=>`<input data-rp="${k}" id="rp-${k}" inputmode="numeric" placeholder="${ph}" value="${rp[k]??''}">`;
+  const form=s.stage==='rep'&&!s.done?`<div class="card now"><h3>Ficha de atendimento pré-hospitalar</h3><p class="caption" style="margin:0 0 12px">Preencha com o que aconteceu no atendimento. Sinais vitais da primeira avaliação.</p>
+    <div class="cfg"><label for="rp-nat">Natureza do evento</label><div>${sel('nat',NAT)}</div><label for="rp-mec">Cinemática</label><div>${sel('mec',MEC)}</div>
+    <label for="rp-gcs">Glasgow inicial</label><div>${num('gcs','3 a 15')}</div><label for="rp-fc">FC inicial (bpm)</label><div>${num('fc','0 se sem pulso')}</div><label for="rp-pas">PAS inicial (mmHg)</label><div>${num('pas','0 se sem pulso')}</div><label for="rp-spo2">SpO₂ inicial (%)</label><div>${num('spo2','0 se sem leitura')}</div>
+    <label>Lesões identificadas</label><div class="checks">${c.les.map((l,i)=>`<label><input type="checkbox" data-rp="les:${i}" ${(rp.les||{})[i]?'checked':''}> ${l}</label>`).join('')}</div>
+    <label>Procedimentos realizados</label><div class="checks">${PROCS.map(k=>`<label><input type="checkbox" data-rp="proc:${k}" ${(rp.proc||{})[k]?'checked':''}> ${ACTN[k]}</label>`).join('')}</div>
+    <label for="rp-tq">Horário do torniquete (tempo de cena)</label><div>${num('tq','mm:ss ou em branco')}</div>
+    <label for="rp-vol">Cristaloide infundido (mL)</label><div>${num('vol','0 se nenhum')}</div>
+    <label for="rp-txa">Ácido tranexâmico</label><div>${sel('txa',['1 g IV em 10 min','2 g IV em bolus','500 mg IM'],'Não administrado')}</div>
+    <label for="rp-adr">Adrenalina</label><div>${sel('adr',['1 mg IV/IO a cada 3–5 min','1 mg IM','0,1 mg IV'],'Não administrada')} ${num('adrn','nº de doses')}</div>
+    <label for="rp-dest">Destino</label><div>${sel('dest',['Hospital de referência em trauma, definido pela regulação','UPA mais próxima','UBS do bairro'])}</div></div>
+    <div class="go" style="margin-top:14px"><button class="btn" id="tsend">Enviar ficha</button></div></div>`:'';
+  const res=g?`<div class="result"><div class="score"><span class="big" style="color:${g.total>=80?'var(--ok)':g.total>=50?'light-dark(#8a5a00,#f3c55a)':'var(--bad)'}">${g.total}%</span><div><strong>${s.alive?'Paciente chegou vivo ao hospital':'Paciente chegou em PCR'}</strong><div class="parts"><span>Condutas ${g.cond}/40</span><span>Segurança ${15-g.harmP<0?0:15-g.harmP}/15</span><span>Desfecho ${g.out}/15</span><span>Ficha ${g.rep}/30</span>${g.cpr!=null?`<span>RCP no ritmo certo: ${g.cpr}% dos ciclos</span>`:''}</div></div></div>
+    <h4>Condutas esperadas</h4><ul class="deb">${Object.entries(c.need).map(([k,w])=>`<li class="${s.did[k]?'ok':'no'}"><b>${s.did[k]?'✓':'✗'} ${ACTN[k]}</b><span>${w}</span></li>`).join('')}</ul>
+    ${s.harm.length?`<h4>Erros e condutas danosas (−8 cada)</h4><ul class="deb">${s.harm.map(h=>`<li class="no"><span>${h[1]}</span></li>`).join('')}</ul>`:''}
+    <h4>Correção da ficha</h4><ul class="deb">${g.R.map(([ok,l,r])=>`<li class="${ok?'ok':'no'}"><b>${ok?'✓':'✗'} ${l}</b>${ok?'':`<span>Correto: ${r}</span>`}</li>`).join('')}</ul>
+    <div class="go"><button class="btn" id="tnext">Próximo caso</button><button class="btn alt" id="tredo">Refazer este caso</button></div></div>`:'';
+  $('tcase').innerHTML=`<div class="chead urg"><h2>${c.t} · ${c.vit}</h2><span class="sid mono">${c.id} · SAMU 192</span></div>
+  ${res}
+  ${!s.run&&!s.stage&&!s.done&&!s.log.length?`<div class="card now disp"><h3>Chamado da Central 192</h3><p>${c.desp}</p><p class="caption">O tempo de cena corre 6 s a cada segundo real. Siga o XABCDE: hemorragia exsanguinante, via aérea com proteção da coluna, respiração, circulação, neurológico e exposição. Ações que exigem um local pedem um clique no corpo.</p><button class="btn red" id="tstart">Chegar à cena</button></div>`:''}
+  ${form}
+  <div class="tgrid">
+    <section class="tleft">
+      <div id="tmon">${monitorHtml(c,s)}</div>
+      ${cpr}
+      <div class="tbody${s.tgt?' targeting':''}">${bodySvg(c,s)}</div>
+      ${hint}
+      <p class="caption">${c.wounds.map(w=>w.l).join(' · ')}</p>
+    </section>
+    <section class="tright">
+      ${live&&(s.run||s.log.length)?ACT.map(gp=>`<div class="agrp"><h4>${gp.g}</h4><div class="abtns">${gp.a.map(([k,n,reg])=>`<button class="ab${s.tgt===k?' on':''}${s.did[k]?' did':''}" data-ak="${k}" data-reg2="${reg?1:''}">${n}${s.did[k]?` <small>×${s.did[k]}</small>`:''}</button>`).join('')}</div></div>`).join('')+`<div class="go" style="margin:6px 0 14px">${ar?`<button class="btn alt" id="tpulse">Checar pulso e ritmo</button>`:''}<button class="btn" id="tgo">Iniciar transporte</button></div>`:''}
+      <h4 style="margin:4px 0 6px">Registro do atendimento</h4><ol class="tlog">${logs||'<li>Nenhuma ação ainda.</li>'}</ol>
+    </section>
+  </div>`;
+}
+function setMode(m){tmode=m;$('mlab').setAttribute('aria-pressed',m==='lab');$('mtr').setAttribute('aria-pressed',m==='tr');document.querySelector('.app').hidden=m!=='lab';$('trauma').hidden=m!=='tr';$('stats').hidden=m!=='lab';
+  if(m==='tr'){if(!tTimer)tTimer=setInterval(ttick,1000);trender()}}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-reg]');if(!b)return;
+  if(b.id==='mlab'){setMode('lab');return}if(b.id==='mtr'){setMode('tr');return}
+  if(tmode!=='tr')return;
+  const c=TRAUMA.find(x=>x.id===tcur),s=TW(tcur);
+  if(b.dataset.tc){tcur=b.dataset.tc;trender();if(innerWidth<900)$('tcase').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.reg){if(s.tgt)act(s.tgt,b.dataset.reg);return}
+  if(b.id==='tstart'){s.run=true;tlog(s,'Equipe na cena. '+c.desp,'');trender();return}
+  if(b.id==='tcancel'){s.tgt=null;trender();return}
+  if(b.dataset.ak){if(!s.run)s.run=true;if(b.dataset.reg2){s.tgt=s.tgt===b.dataset.ak?null:b.dataset.ak;trender();return}act(b.dataset.ak);return}
+  if(b.id==='tpush'){compress();return}
+  if(b.id==='tvent'){ventCPR();return}
+  if(b.id==='tpulse'){pulseCheck();return}
+  if(b.id==='tgo'){finish();return}
+  if(b.id==='tsend'){s.done=true;const g=tgrade(c,s);tsaved[c.id]=g.total;tsave();trender();$('tcase').scrollIntoView({behavior:'smooth'});return}
+  if(b.id==='tredo'){TS[c.id]=tfresh(c);delete tsaved[c.id];tsave();trender();return}
+  if(b.id==='tnext'){const i=TRAUMA.findIndex(x=>x.id===tcur);tcur=(TRAUMA.find(x=>tsaved[x.id]==null)||TRAUMA[(i+1)%TRAUMA.length]).id;trender();$('tcase').scrollIntoView({behavior:'smooth'});return}
+});
+const trep=e=>{const el=e.target;if(tmode!=='tr'||!el.dataset||!el.dataset.rp)return;const s=TW(tcur),k=el.dataset.rp;
+  if(k.includes(':')){const[a,i]=k.split(':');s.rep[a]=s.rep[a]||{};s.rep[a][i]=el.checked}else s.rep[k]=el.value};
+document.addEventListener('input',trep);document.addEventListener('change',trep);
+document.addEventListener('keydown',e=>{if(tmode==='tr'&&e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){const s=TW(tcur);if(s.cpr&&!s.cpr.vent){e.preventDefault();compress()}}});
+
 restore(cur);
 render();
 }

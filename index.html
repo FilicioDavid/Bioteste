@@ -110,6 +110,8 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
 .urgchip{border:0;border-radius:10px;background:#e8251a;color:#fff;font-weight:600;padding:10px 14px;min-height:44px}
 .chead.urg h2{color:var(--bad)}
 .ctimer{font-weight:600;color:var(--ink);background:var(--warnbg);border-radius:6px;padding:2px 8px}
+.ctimer.warn{background:#e8251a;color:#fff}
+@media(prefers-reduced-motion:no-preference){.ctimer.warn{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.45}}}
 .ctimer.late{background:var(--bad);color:#fff}
 .mbtn{border:1px solid var(--vio);color:var(--vio);background:var(--bg);border-radius:7px;padding:4px 10px;font-size:13px;min-height:32px}
 .btn.red{background:#e8251a;color:#fff}
@@ -262,6 +264,22 @@ function tubes(p){
     <text x="${x+w/2}" y="372" text-anchor="middle" font-size="15" font-family="IBM Plex Sans,sans-serif" fill="var(--ink)">${t.label}</text>`}).join('')}
   </svg>`;
 }
+/* ---------- desenho: cartão de gel (tipagem ABO/Rh) ---------- */
+function gel(p){
+  const W=50,gap=(372-6*W)/7,o=14;
+  return `<svg viewBox="0 0 400 400" role="img" aria-label="Cartão de gel de tipagem sanguínea"><rect width="400" height="400" fill="var(--bench)"/>
+  <rect x="14" y="40" width="372" height="330" rx="10" fill="#fbfbf8" stroke="#c9c6bb"/>
+  <rect x="${o+gap-4}" y="52" width="${4*W+3*gap+8}" height="26" rx="5" fill="#5a2d82"/><text x="${o+gap-4+(4*W+3*gap+8)/2}" y="70" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" font-family="IBM Plex Sans,sans-serif">Prova direta</text>
+  <rect x="${o+gap+4*(W+gap)-4}" y="52" width="${2*W+gap+8}" height="26" rx="5" fill="#a3202c"/><text x="${o+gap+4*(W+gap)-4+(2*W+gap+8)/2}" y="70" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" font-family="IBM Plex Sans,sans-serif">Reversa</text>
+  ${p.wells.map((w,i)=>{const x=o+gap+i*(W+gap),cx=x+W/2,top=110,bot=320,R=rng(40+i);let cells='';
+    if(w.r>=3)cells=`<rect x="${cx-10}" y="${top+30}" width="20" height="12" rx="3" fill="#b3121f"/>`;
+    else if(w.r>0)cells=Array.from({length:14},()=>`<circle cx="${cx+(R()-.5)*13}" cy="${top+40+R()*(bot-top-70)}" r="4" fill="#b3121f"/>`).join('');
+    else cells=`<path d="M${cx-9} ${bot-16} Q${cx} ${bot+2} ${cx+9} ${bot-16} Z" fill="#b3121f"/>`;
+    return `<path d="M${x+4} ${top-20} h${W-8} v18 l-11 22 v${bot-top-24} q0 12 -${(W-30)/2} 12 h-8 q-${(W-30)/2} 0 -${(W-30)/2} -12 v-${bot-top-24} l-11 -22 z" fill="#eef3f6" stroke="#9fb0bc" stroke-width="1.5"/>
+    <rect x="${cx-10}" y="${top+26}" width="20" height="${bot-top-26}" rx="6" fill="#e8dfc4" opacity=".9"/>${cells}
+    <text x="${cx}" y="352" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333" font-family="IBM Plex Sans,sans-serif">${w.l}</text>`}).join('')}
+  </svg>`;
+}
 /* ---------- desenho: antibiograma (disco-difusão) ---------- */
 const PX=3.8; /* px por mm: placa de 90 mm */
 function astPos(n){return Array.from({length:n},(_,i)=>i===6?[200,200]:[200+Math.cos(i/Math.min(n,6)*6.283-1.57)*108,200+Math.sin(i/Math.min(n,6)*6.283-1.57)*108])}
@@ -282,7 +300,7 @@ function astPlate(a,w){
   </svg>`;
 }
 const sir=d=>d.mm>=d.s?'S':d.mm<d.r?'R':'I';
-const draw=(v,c,w)=>v.t==='plate'?plate(v):v.t==='scope'?scope(v):v.t==='ast'?astPlate(c.ast,w):tubes(v);
+const draw=(v,c,w)=>v.t==='plate'?plate(v):v.t==='scope'?scope(v):v.t==='ast'?astPlate(c.ast,w):v.t==='gel'?gel(v):tubes(v);
 
 /* ---------- casos ---------- */
 const CASES=[
@@ -445,7 +463,34 @@ const EMERG=[
  rows:[['Aspecto','Turvo','','Límpido','A',1],['Leucócitos','2.400','/µL','0–5','H'],['Predomínio celular','Neutrófilos 90%','','Linfomononuclear','A',1],['Glicose','18','mg/dL','40–70','L'],['Proteínas','260','mg/dL','15–45','H'],['Lactato','9,8','mmol/L','< 3,5','H']],
  q1:{p:'Qual o diagnóstico?',o:[{t:'Meningite bacteriana por Neisseria meningitidis',ok:1,w:'LCR purulento (neutrófilos, glicose baixa, proteína e lactato altos) com diplococos Gram-negativos e petéquias.'},{t:'Meningite viral',w:'Predomínio de linfócitos, glicose normal e proteína pouco elevada.'},{t:'Meningite por Streptococcus pneumoniae',w:'Seriam diplococos Gram-positivos lanceolados.'},{t:'Meningite tuberculosa',w:'Linfocítica, evolução arrastada, glicose baixa e proteína muito alta.'}]},
  q2:{p:'O que fazer com esse resultado?',o:[{t:'Comunicar já à equipe e à vigilância (notificação compulsória imediata)',ok:1,w:'Doença meningocócica exige notificação em até 24 h e quimioprofilaxia dos contatos próximos.'},{t:'Aguardar a cultura de 48 h para avisar',w:'O Gram já muda a conduta; o tempo é crítico.'},{t:'Liberar só a bioquímica',w:'O Gram é a informação mais urgente.'},{t:'Pedir nova punção para confirmar',w:'Desnecessário e atrasa o tratamento.'}]},
- key:['LCR bacteriano: neutrófilos, glicose ↓, proteína ↑, lactato ↑.','Diplococo Gram-negativo no LCR = meningococo até prova em contrário.','Gram de LCR positivo é valor crítico.']}
+ key:['LCR bacteriano: neutrófilos, glicose ↓, proteína ↑, lactato ↑.','Diplococo Gram-negativo no LCR = meningococo até prova em contrário.','Gram de LCR positivo é valor crítico.']},
+{id:'URG-9005',s:'hemato',em:150,cap:'#8e5ad1',title:'Acidente de carro',pac:'João P., 32 anos, M',orig:'Trauma · sala vermelha',mat:'Sangue em EDTA, citrato e seringa heparinizada',ped:'Hemograma, tipagem ABO/Rh, coagulograma, lactato',cli:'Colisão de carro contra poste, sem cinto. Abdome distendido e doloroso, PA 80/50, FC 128, pele fria. Banco de sangue acionado.',
+ views:[{l:'Cartão de gel',t:'gel',wells:[{l:'Anti-A',r:0},{l:'Anti-B',r:4},{l:'Anti-D',r:4},{l:'Ctl',r:0},{l:'Hem. A1',r:4},{l:'Hem. B',r:0}],cap:'Cartão de gel após centrifugação. Faixa vermelha no topo = aglutinação (positivo); botão no fundo = negativo.'},{l:'Tubos',t:'tubes',tubes:[{cap:'#8e5ad1',label:'EDTA',top:'#8a1622',split:0},{cap:'#7fb8e6',label:'Citrato',top:'#f1df9e',bottom:'#7a1520',split:.6}],cap:'Amostras colhidas antes da primeira transfusão: essencial para a tipagem e a prova cruzada.'}],
+ rows:[['Hemoglobina','7,1','g/dL','13,5–17,5','L'],['Hematócrito','21','%','41–53','L'],['Plaquetas','110.000','/µL','150.000–450.000','L'],['Lactato','6,2','mmol/L','< 2,0','H'],['Excesso de base','−9','mmol/L','−2 a +2','L'],['INR','1,6','','0,8–1,2','H'],['Fibrinogênio','120','mg/dL','200–400','L']],
+ q1:{p:'Qual a interpretação?',o:[{t:'Choque hemorrágico com coagulopatia induzida pelo trauma',ok:1,w:'Anemia aguda, lactato alto e acidose (hipoperfusão), com INR alto e fibrinogênio baixo pelo consumo e perda de fatores.'},{t:'Anemia crônica descompensada',w:'O contexto é de sangramento agudo; a hipotensão e o lactato apontam para choque.'},{t:'Coagulação intravascular disseminada por sepse',w:'Não há foco infeccioso; o quadro é de trauma com hemorragia.'},{t:'Hemodiluição pelo soro, sem sangramento',w:'A diluição baixa a Hb, mas não explica choque, lactato de 6 e abdome distendido.'}]},
+ q2:{p:'Qual a tipagem sanguínea no cartão de gel?',o:[{t:'B RhD positivo',ok:1,w:'Aglutina com anti-B e anti-D (direta), e o plasma aglutina hemácias A1 (tem anti-A). Direta e reversa concordam: grupo B.'},{t:'A RhD positivo',w:'Seria anti-A positivo e hemácias B aglutinadas na reversa.'},{t:'AB RhD positivo',w:'Aglutinaria com anti-A e anti-B, e a reversa seria negativa nas duas.'},{t:'O RhD negativo',w:'Sem aglutinação na direta, inclusive anti-D, e reversa positiva nas duas.'}]},
+ key:['Prova direta (antígenos nas hemácias) e reversa (anticorpos no plasma) devem concordar.','Sem tempo para tipar: concentrado de hemácias O negativo (O positivo pode ser usado em homens).','Hb inicial pode estar normal no trauma: o lactato denuncia o choque antes.']},
+
+{id:'URG-9006',s:'bioq',em:150,cap:'#e3b21b',title:'Queda em casa',pac:'Aparecida L., 81 anos, F',orig:'Emergência',mat:'Soro e urina recente',ped:'CK, eletrólitos, função renal, urina tipo I',cli:'Caiu no banheiro e ficou 2 dias no chão até ser encontrada. Fraca, desidratada, urina escura e pouca.',
+ views:[{l:'Tubos',t:'tubes',tubes:[{cap:'#e3b21b',label:'Soro',top:'#f2df9a',bottom:'#7a1520',split:.5},{cap:'#f2c94c',label:'Urina',top:'#5e2414',split:1,level:.6}],cap:'Soro límpido, sem hemólise. Urina marrom-escura, cor de chá-preto.'}],
+ rows:[['CK','48.000','U/L','26–192','H'],['Potássio','6,3','mmol/L','3,5–5,1','H'],['Creatinina','2,8','mg/dL','0,5–1,1','H'],['Ureia','118','mg/dL','15–45','H'],['Cálcio','7,6','mg/dL','8,5–10,5','L'],['Fósforo','6,8','mg/dL','2,5–4,5','H'],['Urina: hemoglobina (fita)','+++','','Negativo','A',1],['Urina: hemácias','1','/campo','até 3','N']],
+ q1:{p:'Qual o diagnóstico laboratorial?',o:[{t:'Rabdomiólise com lesão renal aguda',ok:1,w:'CK mais de 200 vezes o limite, K e fósforo altos, cálcio baixo e creatinina subindo após imobilização prolongada.'},{t:'Hematúria por trauma renal',w:'O sedimento teria muitas hemácias; aqui há só 1 por campo.'},{t:'Pseudo-hipercalemia por hemólise',w:'O soro está límpido e a CK enorme não vem de hemólise.'},{t:'Desidratação simples',w:'Explicaria ureia alta, mas não CK de 48.000 nem fita positiva sem hemácias.'}]},
+ q2:{p:'Por que a fita deu sangue +++ sem hemácias no sedimento?',o:[{t:'A mioglobina tem atividade pseudoperoxidase e reage na fita',ok:1,w:'Fita positiva sem hemácias = pigmento heme livre: mioglobina (ou hemoglobina livre na hemólise).'},{t:'As hemácias se lisaram por erro do microscopista',w:'Lise pode ocorrer em urina diluída, mas o contexto clínico aponta mioglobina.'},{t:'A fita reage com creatinina alta',w:'Creatinina não reage na área de sangue.'},{t:'É falso-positivo por vitamina C',w:'Vitamina C dá falso-negativo, não falso-positivo.'}]},
+ key:['Rabdomiólise: CK > 5× o limite, mioglobinúria, hipercalemia, hiperfosfatemia e hipocalcemia.','Fita positiva + sedimento sem hemácias → mioglobina ou hemoglobina livre.','K de 6,3 é valor crítico: comunicar.']},
+
+{id:'URG-9007',s:'hemato',em:120,cap:'#7fb8e6',title:'Queda com batida na cabeça',pac:'Osvaldo R., 77 anos, M',orig:'Emergência',mat:'Plasma citratado e sangue em EDTA',ped:'TP/INR, TTPa, hemograma, fibrinogênio',cli:'Escorregou na calçada e bateu a cabeça. Sonolento e com vômitos. Tem fibrilação atrial e toma varfarina; começou antibiótico há 5 dias.',
+ views:[{l:'Tubos',t:'tubes',tubes:[{cap:'#7fb8e6',label:'Citrato',top:'#f1df9e',bottom:'#7a1520',split:.55,level:.8},{cap:'#8e5ad1',label:'EDTA',top:'#8a1622',split:0}],cap:'Tubo de citrato preenchido até a marca, sem coágulos.'}],
+ rows:[['TP','68','s','11,0–13,5','H'],['INR','7,2','','2,0–3,0 (alvo em uso)','H'],['TTPa','44','s','25–35','H'],['Plaquetas','210.000','/µL','150.000–450.000','N'],['Fibrinogênio','310','mg/dL','200–400','N'],['Hemoglobina','12,9','g/dL','13,5–17,5','L']],
+ q1:{p:'Qual a interpretação?',o:[{t:'Anticoagulação excessiva por varfarina (INR acima do alvo)',ok:1,w:'TP e INR muito altos, TTPa pouco alterado, plaquetas e fibrinogênio normais. Antibióticos podem potencializar a varfarina.'},{t:'Coagulação intravascular disseminada',w:'Plaquetas e fibrinogênio estariam baixos e o D-dímero alto.'},{t:'Hemofilia A',w:'Prolongaria só o TTPa; o TP seria normal.'},{t:'Tubo de citrato pouco cheio',w:'Prolonga os tempos, mas o tubo está na marca e o uso de varfarina explica o achado.'}]},
+ q2:{p:'Quais fatores a varfarina reduz?',o:[{t:'II, VII, IX e X (dependentes de vitamina K)',ok:1,w:'O fator VII tem meia-vida mais curta, por isso o TP/INR é o primeiro e o mais alterado.'},{t:'VIII e von Willebrand',w:'Não dependem de vitamina K.'},{t:'XI e XII',w:'São da via de contato e não dependem de vitamina K.'},{t:'Fibrinogênio e XIII',w:'Não são afetados pela varfarina.'}]},
+ key:['INR > 5 com sangramento ou trauma craniano é valor crítico.','Varfarina age sobre II, VII, IX, X (e proteínas C e S).','O TP/INR monitora a varfarina; o TTPa monitora a heparina não fracionada.']},
+
+{id:'URG-9008',s:'bioq',em:150,cap:'#3a9a4e',title:'Queimadura em incêndio',pac:'Mariana C., 29 anos, F',orig:'Centro de queimados',mat:'Sangue arterial em seringa heparinizada (co-oximetria) e EDTA',ped:'Gasometria com co-oximetria, lactato, hematócrito, eletrólitos',cli:'Resgatada de incêndio em apartamento fechado. Queimaduras em 30% do corpo, dor de cabeça forte, confusa. Oxímetro de dedo marca 98%.',
+ views:[{l:'Seringa',t:'tubes',tubes:[{cap:'#3a9a4e',label:'Heparina',top:'#e0263a',split:0,level:.6},{cap:'#8e5ad1',label:'EDTA',top:'#a0182a',split:0}],cap:'Sangue arterial vermelho-cereja muito vivo.'}],
+ rows:[['pH','7,28','','7,35–7,45','L'],['pO₂','92','mmHg','80–100','N'],['SpO₂ (oxímetro de pulso)','98','%','95–100','N'],['Carboxi-hemoglobina','28','%','< 3 (não fumante)','H'],['Lactato','5,4','mmol/L','< 2,0','H'],['Hematócrito','52','%','36–46','H'],['Potássio','5,4','mmol/L','3,5–5,1','H']],
+ q1:{p:'Qual a interpretação?',o:[{t:'Intoxicação por monóxido de carbono com acidose láctica',ok:1,w:'COHb de 28% com pO₂ e oxímetro normais: o CO ocupa a hemoglobina e o oxímetro comum não distingue COHb de oxi-hemoglobina.'},{t:'Hipoxemia por lesão pulmonar de inalação',w:'A pO₂ estaria baixa.'},{t:'Metemoglobinemia',w:'A metemoglobina estaria alta e o sangue teria cor achocolatada.'},{t:'Exame normal: o oxímetro mostra 98%',w:'É justamente a armadilha: só a co-oximetria mede COHb.'}]},
+ q2:{p:'Por que o hematócrito está alto no grande queimado?',o:[{t:'Perda de plasma para o interstício (hemoconcentração)',ok:1,w:'O aumento da permeabilidade capilar tira água e proteína do vaso nas primeiras horas.'},{t:'Policitemia vera',w:'Doença crônica, sem relação com a queimadura.'},{t:'Transfusão prévia',w:'Não houve transfusão.'},{t:'Erro do analisador por COHb',w:'O CO não altera a medida do hematócrito.'}]},
+ key:['Oxímetro de pulso normal não exclui intoxicação por CO: peça co-oximetria.','Em incêndio, lactato muito alto (> 8) também faz pensar em cianeto.','Grande queimado: hemoconcentração nas primeiras horas.']}
 ];
 const ALL=[...CASES,...EMERG];
 
@@ -531,6 +576,9 @@ function render(){renderTop();renderCase()}
 const schedule=()=>{nextAt=Date.now()+(60+Math.random()*90)*1000};
 let AC=null,sirenStop=null;
 const unlock=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+let ALERTA=null;
+const stopAlerta=()=>{try{if(ALERTA){ALERTA.pause();ALERTA.currentTime=0}}catch(e){}};
+function alerta(){if(!meta.som)return;try{if(!ALERTA)ALERTA=new Audio('alerta.mp3');ALERTA.currentTime=0;const pr=ALERTA.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 function stopSiren(){if(sirenStop){sirenStop();sirenStop=null}}
 function beep(){
   if(!meta.som)return;unlock();if(!AC)return;stopSiren();
@@ -552,7 +600,8 @@ function tick(){
   const e=openEm(),chip=$('urgchip');
   if(chip){if(e&&cur!==e.id){chip.hidden=false;const w=work[e.id];chip.textContent=`Urgente: ${e.title}${w&&w.t0?' · '+fmt(e.em-(Date.now()-w.t0)/1000):' · aguardando'}`;chip.dataset.c=e.id}else chip.hidden=true}
   const t=$('ctimer'),c=byId(cur),w=work[cur];
-  if(t&&c.em&&w&&w.t0){const r=c.em-(Date.now()-w.t0)/1000;t.textContent=(r>=0?'Prazo ':'Atrasado ')+fmt(r);t.classList.toggle('late',r<0)}
+  if(t&&c.em&&w&&w.t0){const r=c.em-(Date.now()-w.t0)/1000;t.textContent=(r>=0?'Prazo ':'Atrasado ')+fmt(r);t.classList.toggle('late',r<0);t.classList.toggle('warn',r>=0&&r<=20)}
+  if(e&&work[e.id]&&work[e.id].t0&&!work[e.id].done&&!work[e.id].warned&&e.em-(Date.now()-work[e.id].t0)/1000<=20){work[e.id].warned=true;alerta()}
   if(meta.urg&&touched&&!e&&$('alarm').hidden&&nextAt&&Date.now()>nextAt){nextAt=0;trigger()}
 }
 setInterval(tick,1000);
@@ -561,11 +610,11 @@ setInterval(tick,1000);
 function openCase(id){cur=id;view=0;restore(id);render();if(innerWidth<1100)$('case').scrollIntoView({behavior:'smooth'})}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  unlock();if(!touched){touched=true;if(!nextAt)schedule()}
+  unlock();if(!ALERTA){try{ALERTA=new Audio('alerta.mp3');ALERTA.preload='auto'}catch(e){}}if(!touched){touched=true;if(!nextAt)schedule()}
   const c=byId(cur),w=W(cur);
   if(b.id==='assume'){stopSiren();$('alarm').hidden=true;openCase(pending);return}
   if(b.id==='later'){stopSiren();$('alarm').hidden=true;renderTop();return}
-  if(b.id==='som'){meta.som=!meta.som;saveMeta();if(!meta.som)stopSiren();else beep();renderTop();return}
+  if(b.id==='som'){meta.som=!meta.som;saveMeta();if(!meta.som){stopSiren();stopAlerta()}else beep();renderTop();return}
   if(b.id==='urgtoggle'){meta.urg=!meta.urg;saveMeta();if(meta.urg)schedule();renderTop();return}
   if(b.id==='urgnow'){if(!openEm())trigger();else openCase(openEm().id);return}
   if(b.dataset.f){filt=b.dataset.f;renderTop();return}
@@ -578,7 +627,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.m){w.meas.push(+b.dataset.m);w.lastM=+b.dataset.m;view=c.views.length+(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).length;renderCase();return}
   if(b.dataset.q){w[b.dataset.q]=+b.dataset.i;renderCase();return}
   if(b.id==='incub'){w.astOn=true;view=c.views.length+(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).length;renderCase();return}
-  if(b.id==='send'){if(b.getAttribute('aria-disabled'))return;w.done=true;if(c.em){w.el=Math.round((Date.now()-w.t0)/1000);schedule()}const g=grade(c,w);saved[cur]={total:g.total,w:{tests:w.tests,flags:w.flags,q1:w.q1,q2:w.q2,astOn:w.astOn,ast:w.ast,meas:w.meas,el:w.el}};save();render();$('case').scrollIntoView({behavior:'smooth'});return}
+  if(b.id==='send'){if(b.getAttribute('aria-disabled'))return;w.done=true;if(c.em){stopAlerta();w.el=Math.round((Date.now()-w.t0)/1000);schedule()}const g=grade(c,w);saved[cur]={total:g.total,w:{tests:w.tests,flags:w.flags,q1:w.q1,q2:w.q2,astOn:w.astOn,ast:w.ast,meas:w.meas,el:w.el}};save();render();$('case').scrollIntoView({behavior:'smooth'});return}
   if(b.id==='redo'){work[cur]=fresh();delete saved[cur];save();view=0;render();return}
   if(b.id==='next'){const list=CASES.filter(x=>filt==='all'||x.s===filt);const nx=list.find(x=>!saved[x.id])||list[(list.findIndex(x=>x.id===cur)+1)%list.length]||CASES[0];openCase(nx.id);return}
 });

@@ -123,6 +123,32 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
 .abody h2{margin:0 0 8px;font-size:24px;line-height:1.15;letter-spacing:-.02em}
 .abody p{margin:0 0 10px}
 @media(prefers-reduced-motion:no-preference){.abox{animation:pulse 1s ease-in-out 3}@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(232,37,26,.35)}}}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.tube{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;min-height:48px}
+.tube b{display:block;font-size:14px;font-weight:600;line-height:1.2}
+.tube small{color:var(--mute);font-size:13px}
+.tcap{flex:none;width:16px;height:26px;border-radius:4px 4px 8px 8px;border:1px solid rgba(0,0,0,.18)}
+.tube[aria-pressed=true]{border-color:var(--vio);background:color-mix(in srgb,var(--vio) 9%,var(--bg));box-shadow:inset 0 0 0 1px var(--vio)}
+.tube.ok{border-color:var(--ok);background:var(--okbg)}
+.tube.no{border-color:var(--bad);background:var(--badbg)}
+.tube.miss{border-style:dashed;border-color:var(--bad)}
+.mh{margin:16px 0 8px;font-size:16px}
+.cfg{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;align-items:start}
+.cfg label{font-size:14px;color:var(--mute);padding-top:9px}
+.cfg select{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+.cfg select.sok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.cfg select.sno{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+@media(max-width:600px){.cfg{grid-template-columns:minmax(0,1fr)}.cfg label{padding-top:4px}}
+.rgp{margin-top:12px;border:1px solid var(--vio);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--vio) 5%,var(--bg))}
+.rgp>b{display:block;margin-bottom:8px;font-size:15px}
+.bottles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bot{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px 6px 8px;font-size:14px;min-height:38px}
+.bot[disabled]{opacity:.5}
+.bc{flex:none;width:14px;height:18px;border-radius:3px 3px 6px 6px;border:1px solid rgba(0,0,0,.2)}
+.seq{margin:0 0 10px;padding-left:22px;font-size:14px}
+.seq li{display:list-item;margin:3px 0}
+.seq li .bc{display:inline-block;vertical-align:-3px;margin-right:6px}
+.seq li.empty{list-style:none;margin-left:-22px;color:var(--mute)}
 @media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.bench{position:static}.stage{max-width:520px;margin-inline:auto}.caption{margin-inline:auto;max-width:520px}.views{justify-content:center}}
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.queue{border-right:0;border-bottom:1px solid var(--line);padding:12px max(4vw,16px)}.qlist{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.qi{flex:none;width:220px;scroll-snap-align:start;border-color:var(--line);background:var(--bg)}}
 @media(max-width:600px){.stats{gap:16px}.stat b{font-size:21px}table{font-size:13px}th,td{padding:6px 4px}.seg button{min-width:32px;padding:6px 7px}.card{padding:14px}}
@@ -300,7 +326,7 @@ function astPlate(a,w){
   </svg>`;
 }
 const sir=d=>d.mm>=d.s?'S':d.mm<d.r?'R':'I';
-const draw=(v,c,w)=>v.t==='plate'?plate(v):v.t==='scope'?scope(v):v.t==='ast'?astPlate(c.ast,w):v.t==='gel'?gel(v):tubes(v);
+const draw=(v,c,w)=>v.t==='plate'?plate(v):v.t==='scope'?scope(v):v.t==='ast'?astPlate(c.ast,w):v.t==='gel'?gel(v):v.t==='mach'?mach(c,w):tubes(v);
 
 /* ---------- casos ---------- */
 const CASES=[
@@ -493,6 +519,112 @@ const EMERG=[
  key:['Oxímetro de pulso normal não exclui intoxicação por CO: peça co-oximetria.','Em incêndio, lactato muito alto (> 8) também faz pensar em cianeto.','Grande queimado: hemoconcentração nas primeiras horas.']}
 ];
 const ALL=[...CASES,...EMERG];
+/* ---------- fase pré-analítica: tubos e equipamentos ---------- */
+const TUBES=[
+ {k:'edta',cap:'#8e5ad1',n:'EDTA',d:'tampa roxa'},
+ {k:'citrato',cap:'#7fb8e6',n:'Citrato 3,2%',d:'tampa azul-clara'},
+ {k:'fluor',cap:'#7b7f86',n:'Fluoreto',d:'tampa cinza'},
+ {k:'soro',cap:'#e3b21b',n:'Gel separador',d:'tampa amarela'},
+ {k:'seco',cap:'#c8102e',n:'Seco / ativador',d:'tampa vermelha'},
+ {k:'hep',cap:'#3a9a4e',n:'Heparina',d:'tampa verde / seringa de gaso'},
+ {k:'hemoc',cap:'#2b4c7e',n:'Frasco de hemocultura',d:'aeróbio/anaeróbio'},
+ {k:'urina',cap:'#f2c94c',n:'Frasco estéril de urina',d:'tampa de rosca'},
+ {k:'esteril',cap:'#efefef',n:'Tubo estéril',d:'líquor, aspirados'},
+ {k:'swab',cap:'#4fa3a5',n:'Swab com meio de transporte',d:'Stuart / Amies'},
+ {k:'fezes',cap:'#8a5a2b',n:'Coletor de fezes',d:'com ou sem conservante'}
+];
+const TWHY={edta:'EDTA quelando cálcio preserva a morfologia celular: hemograma, HbA1c, tipagem.',citrato:'Citrato 3,2% na proporção 9:1 é o padrão para provas de coagulação.',fluor:'Fluoreto inibe a glicólise: glicose e lactato.',soro:'Soro (gel ou seco) para bioquímica, hormônios, marcadores e sorologias.',seco:'Soro (gel ou seco) para bioquímica, hormônios, marcadores e sorologias.',hep:'Seringa heparinizada para gasometria e co-oximetria.',hemoc:'Frasco de hemocultura vai direto ao sistema automatizado.',urina:'Urina em frasco estéril para EAS e urocultura.',esteril:'Líquor e aspirados em tubo estéril, sem aditivo.',swab:'Swab em meio de transporte para secreções de superfície.',fezes:'Coletor próprio para exame parasitológico.'};
+const CQ={l:'Controle de qualidade',o:['Controles dentro dos limites (Westgard)','Controle violou 1-3s, mas rodar assim mesmo','Pular o CQ hoje por causa do movimento'],ok:[0],w:'Sem controle interno aprovado, nenhum resultado pode ser liberado.'};
+const MACH={
+ hemato:{n:'Analisador hematológico',f:{amostra:{l:'Amostra',o:['Sangue total em EDTA','Soro','Plasma citratado'],ok:[0],w:'O hemograma é feito em sangue total com EDTA.'},preparo:{l:'Preparo',o:['Homogeneizar por inversão 8 a 10 vezes, sem centrifugar','Centrifugar 1.500 g por 10 min','Deixar em repouso 30 min'],ok:[0],w:'Células sedimentam: sem homogeneizar, as contagens saem erradas. Nunca centrifugar.'},modo:{l:'Modo de análise',o:['CBC + diferencial (5 partes)','Só CBC (sem diferencial)','Só reticulócitos'],ok:[0],w:'O pedido inclui leucograma diferencial.'},cq:CQ}},
+ bioq:{n:'Analisador bioquímico',f:{amostra:{l:'Amostra',o:['Soro ou plasma, após centrifugação','Sangue total'],ok:[0],w:'Bioquímica usa soro ou plasma separado das células.'},preparo:{l:'Preparo',o:['Aguardar coagulação (~30 min) e centrifugar 1.500 g por 10 min','Centrifugar logo após a coleta, antes de coagular','Não centrifugar'],ok:[0],w:'Centrifugar antes da retração do coágulo deixa fibrina e entope as agulhas.'},hil:{l:'Índices de interferência',o:['Ler hemólise, icterícia e lipemia (HIL) antes de liberar','Ignorar índices'],ok:[0],w:'O índice HIL é o que flagra hemólise, icterícia e lipemia.'},cq:CQ}},
+ coag:{n:'Coagulômetro',f:{amostra:{l:'Amostra',o:['Plasma citratado pobre em plaquetas','Soro','Sangue total em EDTA'],ok:[0],w:'Provas de coagulação usam plasma citratado.'},preparo:{l:'Preparo',o:['Conferir volume (9:1) e centrifugar 1.500 g por 15 min','Centrifugar 800 g por 5 min','Não centrifugar'],ok:[0],w:'Plasma pobre em plaquetas (< 10.000/µL) exige centrifugação adequada; tubo mal cheio é rejeitado.'},temp:{l:'Temperatura de reação',o:['37 °C','Temperatura ambiente','4 °C'],ok:[0],w:'As reações de coagulação são feitas a 37 °C.'},cq:CQ}},
+ gaso:{n:'Gasômetro',f:{amostra:{l:'Amostra',o:['Sangue arterial em seringa heparinizada, sem bolhas','Soro','Sangue em EDTA'],ok:[0],w:'Bolhas de ar alteram pO₂ e pCO₂; o anticoagulante é heparina.'},prazo:{l:'Prazo',o:['Analisar em até 30 min','Pode aguardar até 4 h na bancada'],ok:[0],w:'O metabolismo celular continua: pO₂ cai, pCO₂ e lactato sobem com o tempo.'},preparo:{l:'Preparo',o:['Homogeneizar rolando a seringa e descartar a primeira gota','Centrifugar antes de aspirar','Deixar decantar'],ok:[0],w:'Homogeneizar garante Hb correta; a primeira gota pode ter coágulo ou ar.'},painel:{l:'Painel',o:['Gases + eletrólitos + lactato + co-oximetria','Só pH e gases'],ok:[0],w:'O caso exige eletrólitos, lactato e/ou co-oximetria.'}}},
+ urina:{n:'Analisador de urina',f:{amostra:{l:'Amostra',o:['Urina recente (até 2 h) ou refrigerada','Urina deixada 6 h na bancada','Urina de 24 h sem conservante'],ok:[0],w:'Urina velha alcaliniza, lisa células e cilindros e multiplica bactérias.'},sed:{l:'Sedimento',o:['Centrifugar 10 mL a ~400 g por 5 min e ressuspender em 0,5–1 mL','Não centrifugar','Centrifugar 3.000 g por 20 min'],ok:[0],w:'Força alta destrói cilindros e células.'},leitura:{l:'Leitura',o:['Fita em leitor automático + microscopia em 400x','Só a fita'],ok:[0],w:'A fita não vê cilindros nem dismorfismo.'},cq:CQ}},
+ micro:{n:'Estufa bacteriológica',f:{temp:{l:'Temperatura',o:['35 ± 2 °C','30 °C','42 °C','Temperatura ambiente'],ok:[0],w:'Patógenos humanos crescem melhor a 35 °C.'},atm:{l:'Atmosfera',o:['Aerobiose (ar ambiente)','5% de CO₂','Anaerobiose'],ok:[0],w:'Enterobactérias e estafilococos crescem em ar ambiente.'},tempo:{l:'Tempo de incubação',o:['18–24 h','48–72 h','Até 5 dias'],ok:[0],w:'Leitura com 18–24 h para bactérias de crescimento rápido.'}}},
+ parasito:{n:'Centrífuga e microscópio',f:{metodo:{l:'Método',o:['Hoffman (sedimentação espontânea)','Faust (centrífugo-flutuação em ZnSO₄ 33%)','Kato-Katz (quantitativo)','Baermann-Moraes (larvas)'],ok:[0],w:''},obj:{l:'Microscopia',o:['Varredura em 10x e confirmação em 40x','Só imersão em 100x','Só 4x'],ok:[0],w:'Varre-se a lâmina toda em pequeno aumento e confirma-se em 40x.'},corante:{l:'Corante',o:['Lugol','Sem corante','Gram'],ok:[0,1],w:'Lugol realça núcleos de cistos; ovos podem ser vistos sem corante.'}}}
+};
+const S=['soro','seco'];
+const PRE={
+ 'MIC-0412':{t:[['urina']],m:'micro'},
+ 'MIC-0415':{t:[['esteril','swab']],m:'micro'},
+ 'MIC-0419':{t:[['swab']],m:'micro',cfg:{atm:{ok:[1,0],w:'Estreptococos crescem melhor e hemolisam mais em 5% de CO₂ (ar ambiente também é aceito).'}}},
+ 'MIC-0431':{t:[['hemoc']],m:'micro'},
+ 'MIC-0436':{t:[['swab']],m:'micro',cfg:{temp:{ok:[1],w:'Leveduras em Sabouraud: 25–30 °C.'},tempo:{ok:[1],w:'Fungos crescem mais devagar: leitura em 48–72 h.'}}},
+ 'HEM-1021':{t:[['edta'],S],m:'hemato'},
+ 'HEM-1027':{t:[['edta'],S],m:'hemato'},
+ 'HEM-1033':{t:[['edta'],S],m:'hemato'},
+ 'HEM-1040':{t:[['edta'],S],m:'hemato'},
+ 'HEM-1046':{t:[['citrato']],m:'coag'},
+ 'BIO-2210':{t:[['fluor'],['edta'],S],m:'bioq'},
+ 'BIO-2218':{t:[S],m:'bioq'},
+ 'BIO-2225':{t:[S],m:'bioq'},
+ 'URI-3105':{t:[['urina']],m:'urina'},
+ 'URI-3112':{t:[['urina']],m:'urina'},
+ 'PAR-4007':{t:[['fezes']],m:'parasito',cfg:{metodo:{ok:[0],w:'Hoffman é o método geral para ovos pesados como os de Ascaris.'}}},
+ 'PAR-4012':{t:[['fezes']],m:'parasito',cfg:{metodo:{ok:[2],w:'Kato-Katz é o método indicado para S. mansoni e permite calcular OPG.'}}},
+ 'PAR-4019':{t:[['fezes']],m:'parasito',cfg:{metodo:{ok:[1],w:'Faust concentra cistos de protozoários por flutuação.'},corante:{ok:[0],w:'Lugol é necessário para ver os núcleos dos cistos.'}}},
+ 'URG-9001':{t:[['hep'],S],m:'gaso'},
+ 'URG-9002':{t:[S],m:'bioq'},
+ 'URG-9003':{t:[S],m:'bioq'},
+ 'URG-9004':{t:[['esteril']],m:'micro',cfg:{atm:{ok:[1],w:'Neisseria meningitidis é capnofílica: ágar chocolate em 5% de CO₂.'},tempo:{ok:[0,1],w:'Leitura com 18–24 h, mantendo a placa até 72 h.'}}},
+ 'URG-9005':{t:[['edta'],['citrato'],['hep']],m:'hemato'},
+ 'URG-9006':{t:[S,['urina']],m:'bioq'},
+ 'URG-9007':{t:[['citrato'],['edta']],m:'coag'},
+ 'URG-9008':{t:[['hep'],['edta']],m:'gaso'}
+};
+const fieldOf=(c,k)=>{const f=MACH[PRE[c.id].m].f[k],o=PRE[c.id].cfg?.[k];return o?{...f,...o}:f};
+function preScore(c,w){
+  const p=PRE[c.id],sel=w.tubes||[],need=p.t.flat();
+  const sat=p.t.filter(g=>g.some(k=>sel.includes(k))).length,extra=sel.filter(k=>!need.includes(k)).length;
+  const tf=Math.max(0,(sat-extra*.5)/p.t.length);
+  const keys=Object.keys(MACH[p.m].f),cf=keys.filter(k=>fieldOf(c,k).ok.includes(w.cfg?.[k])).length;
+  return{tf,cf,ck:keys.length,frac:(tf+cf/keys.length)/2};
+}
+
+/* ---------- reagentes da bancada ---------- */
+const GRAM=[{k:'cv',n:'Cristal violeta',c:'#5b2a86',t:'1 min'},{k:'lu',n:'Lugol',c:'#8a5a12',t:'1 min'},{k:'aa',n:'Álcool-acetona',c:'#cfd8dc',t:'5–10 s'},{k:'sa',n:'Safranina',c:'#d4477b',t:'30 s'},{k:'fu',n:'Fucsina fenicada',c:'#c2185b',t:''},{k:'am',n:'Azul de metileno',c:'#2f6fd1',t:''},{k:'vm',n:'Verde malaquita',c:'#2e8b57',t:''}];
+const GOK=['cv','lu','aa','sa'];
+function gramErr(q){
+  if(q.join()===GOK.join())return'';
+  if(!q.includes('lu'))return'Sem o mordente (lugol), o cristal violeta sai no descorante e Gram-positivos aparecem falsamente rosa.';
+  if(!q.includes('aa'))return'Sem o descorante (álcool-acetona), tudo fica roxo: a lâmina não diferencia Gram-positivos de negativos.';
+  if(!q.includes('cv'))return'Sem o corante primário (cristal violeta), nada fica roxo.';
+  if(q.some(k=>!GOK.includes(k)))return'Reagente que não faz parte do Gram. Fucsina fenicada e azul de metileno são do Ziehl-Neelsen; verde malaquita é de esporos e Kato-Katz.';
+  return'Ordem errada. A sequência é corante primário, mordente, descorante e contracorante.';
+}
+const RG={
+ 'Oxidase':{o:['Fita com tetrametil-p-fenilenodiamina (TMPD)','Peróxido de hidrogênio 3%','Reagente de Kovacs','Plasma de coelho'],ok:0,w:'A citocromo c oxidase oxida o TMPD a um composto roxo. Use alça de plástico ou platina: a de níquel-cromo dá falso positivo.'},
+ 'Indol (SIM)':{o:['Reagente de Kovacs (p-dimetilaminobenzaldeído)','Peróxido de hidrogênio 3%','Vermelho de metila','Lugol'],ok:0,w:'O Kovacs reage com o indol formado a partir do triptofano, dando anel vermelho.'},
+ 'Catalase':{o:['Peróxido de hidrogênio 3% sobre a colônia em lâmina','Reagente de Kovacs','Plasma de coelho','Álcool-acetona'],ok:0,w:'A catalase decompõe H₂O₂ em água e O₂ (bolhas). Não arraste ágar sangue junto: hemácias dão falso positivo.'},
+ 'Coagulase (tubo)':{o:['Plasma de coelho com EDTA, incubado a 35 °C','Peróxido de hidrogênio 3%','Soro fisiológico','Reagente de Kovacs'],ok:0,w:'A coagulase livre ativa a protrombina e forma coágulo no plasma.'},
+ 'Coagulase':{o:['Plasma de coelho com EDTA, incubado a 35 °C','Peróxido de hidrogênio 3%','Soro fisiológico','Reagente de Kovacs'],ok:0,w:'A coagulase usa plasma de coelho.'},
+ 'PYR':{o:['Reagente PYR (p-dimetilaminocinamaldeído)','Reagente de Kovacs','Peróxido de hidrogênio 3%','Lugol'],ok:0,w:'O cinamaldeído revela a β-naftilamina liberada pela pirrolidonil arilamidase (cor vermelha).'},
+ 'Tubo germinativo':{o:['0,5 mL de soro (humano ou fetal bovino) a 37 °C por 2–3 h','Água destilada a 25 °C','Peróxido de hidrogênio 3%','Lugol'],ok:0,w:'O soro a 37 °C induz a formação do tubo germinativo. Passar de 3 h dá falso positivo com outras Candida.'},
+ 'Exame direto (KOH 10%)':{o:['KOH 10% (clareia queratina e células)','Cristal violeta','Safranina','Reagente de Kovacs'],ok:0,w:'O KOH digere células e muco e deixa as estruturas fúngicas visíveis.'},
+ 'Tinta da China':{o:['Tinta nanquim (coloração negativa)','Lugol','Cristal violeta','KOH 10%'],ok:0,w:'A tinta não penetra a cápsula, que aparece como halo claro.'},
+ 'Ziehl-Neelsen':{o:['Fucsina fenicada a quente, álcool-ácido e azul de metileno','Cristal violeta, lugol, álcool-acetona e safranina','Tinta nanquim','Lugol'],ok:0,w:'BAAR retêm a fucsina mesmo após o álcool-ácido.'},
+ 'Ziehl-Neelsen modificado':{o:['Fucsina fenicada a frio, ácido sulfúrico fraco e verde malaquita','Cristal violeta, lugol, álcool-acetona e safranina','Tinta nanquim','Lugol'],ok:0,w:'A versão modificada usa descorante mais fraco para oocistos de Cryptosporidium.'},
+ 'Lugol':{o:['Solução de lugol (iodo)','Cristal violeta','KOH 10%','Safranina'],ok:0,w:'O iodo cora glicogênio e núcleos de cistos.'}
+};
+const isGram=n=>/^(Coloração de Gram|Gram do sedimento)$/.test(n);
+/* ---------- desenho: equipamento ---------- */
+function mach(c,w){
+  const p=PRE[c.id],M=MACH[p.m],keys=Object.keys(M.f),sel=(w.tubes||[]).map(k=>TUBES.find(t=>t.k===k));
+  const done=keys.filter(k=>w.cfg?.[k]!=null).length;
+  const status=w.ran?'Concluído · enviado ao LIS':done<keys.length?'Aguardando configuração':'Pronto para processar';
+  return `<svg viewBox="0 0 400 400" role="img" aria-label="${M.n}"><rect width="400" height="400" fill="var(--bench)"/>
+  <rect x="28" y="40" width="344" height="300" rx="18" fill="#dfe3e8" stroke="#aab3bd" stroke-width="2"/><rect x="28" y="300" width="344" height="40" rx="0" fill="#c9cfd6"/>
+  <rect x="48" y="60" width="210" height="150" rx="8" fill="#13202b"/>
+  <text x="62" y="86" font-family="IBM Plex Mono,monospace" font-size="12" fill="#7fe3b5">${M.n.slice(0,26)}</text>
+  ${keys.map((k,i)=>`<text x="62" y="${110+i*20}" font-family="IBM Plex Mono,monospace" font-size="12" fill="#cfe9ff">${w.cfg?.[k]!=null?'■':'□'} ${M.f[k].l.slice(0,24)}</text>`).join('')}
+  <rect x="48" y="220" width="210" height="26" rx="5" fill="${w.ran?'#18804a':'#5a2d82'}"/><text x="153" y="238" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-size="12.5" font-weight="600" fill="#fff">${status}</text>
+  <rect x="276" y="60" width="78" height="186" rx="8" fill="#c3cad2"/>${[0,1,2,3].map(i=>`<circle cx="315" cy="${88+i*44}" r="15" fill="${w.ran&&i===0?'#18804a':'#9aa4ae'}"/>`).join('')}
+  <rect x="48" y="262" width="306" height="30" rx="6" fill="#b5bdc6"/>
+  ${sel.length?sel.map((t,i)=>`<g transform="translate(${62+i*44} 250)"><rect x="0" y="22" width="22" height="58" rx="11" fill="#fff" opacity=".8" stroke="#9aa4ae"/><rect x="-3" y="10" width="28" height="18" rx="4" fill="${t.cap}"/></g>`).join(''):`<text x="200" y="282" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-size="13" fill="#4a5560">Rack vazio: escolha os tubos</text>`}
+  </svg>`;
+}
+
 
 /* ---------- estado ---------- */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
@@ -500,18 +632,19 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let saved=load('bioteste-v1',{}),meta=load('bioteste-meta',{urg:true,trig:[]});if(meta.som===undefined)meta.som=true;
 const save=()=>store('bioteste-v1',saved),saveMeta=()=>store('bioteste-meta',meta);
 let filt='all',cur=CASES[0].id,work={},view=0,touched=false,nextAt=0,pending=null;
-const fresh=()=>({tests:[],flags:{},q1:null,q2:null,done:false,astOn:false,ast:{},meas:[],lastM:null,t0:null,el:null});
+const fresh=()=>({pend:null,gseq:[],rgErr:0,rgMsg:'',rgLog:[],tubes:[],cfg:{},ran:false,tests:[],flags:{},q1:null,q2:null,done:false,astOn:false,ast:{},meas:[],lastM:null,t0:null,el:null});
 const W=id=>work[id]||(work[id]=fresh());
 const byId=id=>ALL.find(x=>x.id===id);
-const restore=id=>{if(saved[id]&&!work[id])work[id]={...fresh(),...saved[id].w,done:true}};
+const restore=id=>{if(saved[id]&&!work[id])work[id]={...fresh(),ran:true,...saved[id].w,done:true}};
 const openEm=()=>EMERG.find(e=>meta.trig.includes(e.id)&&!saved[e.id]);
 const fmt=s=>{const a=Math.abs(Math.round(s));return(s<0?'−':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
 
 /* ---------- pontuação ---------- */
 function grade(c,w){
   const q1=c.q1.o[w.q1]?.ok?60:0,q2=c.q2.o[w.q2]?.ok?20:0,fr=[],txt=[];
+  {const ps=preScore(c,w);fr.push(ps.frac);txt.push(`tubos ${ps.tf===1?'corretos':'com erro'}, ${ps.cf}/${ps.ck} ajustes do equipamento corretos`)}
   if(c.rows){const h=c.rows.filter((r,i)=>w.flags[i]===r[4]).length;fr.push(h/c.rows.length);txt.push(`${h}/${c.rows.length} resultados classificados corretamente`)}
-  if(c.tests){const ess=c.tests.filter(t=>t.ess),dE=ess.filter(t=>w.tests.includes(t.n)).length,bad=c.tests.filter(t=>t.bad&&w.tests.includes(t.n)).length;fr.push(Math.max(0,dE/ess.length-.25*bad));txt.push(`${dE}/${ess.length} testes essenciais${bad?`, ${bad} teste(s) sem indicação`:''}`)}
+  if(c.tests){const ess=c.tests.filter(t=>t.ess),dE=ess.filter(t=>w.tests.includes(t.n)).length,bad=c.tests.filter(t=>t.bad&&w.tests.includes(t.n)).length;fr.push(Math.max(0,dE/ess.length-.25*bad-.1*(w.rgErr||0)));txt.push(`${dE}/${ess.length} testes essenciais${bad?`, ${bad} teste(s) sem indicação`:''}${w.rgErr?`, ${w.rgErr} erro(s) de reagente (−10% cada)`:', reagentes corretos'}`)}
   if(c.ast){const h=c.ast.disks.filter((d,i)=>w.ast[i]===sir(d)).length;fr.push(h/c.ast.disks.length);txt.push(`${h}/${c.ast.disks.length} antimicrobianos interpretados corretamente`)}
   const an=Math.round(20*fr.reduce((a,b)=>a+b,0)/fr.length);
   const late=c.em&&w.el>c.em?15:0;
@@ -532,11 +665,11 @@ function renderTop(){
 function renderCase(){
   const c=byId(cur),w=W(c.id),g=w.done?grade(c,w):null;
   if(c.em&&!w.done&&!w.t0)w.t0=Date.now();
-  const views=[...c.views,...(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).map(t=>t.v),...(w.astOn?[{l:'Antibiograma',t:'ast',cap:'Ágar Mueller-Hinton, inóculo 0,5 McFarland, 18 h a 35 °C. Clique em “Medir” para ler o diâmetro de cada halo.'}]:[])];
+  const views=[{l:'Equipamento',t:'mach',cap:`${MACH[PRE[c.id].m].n}: escolha os tubos e configure a máquina antes de processar.`},...c.views,...(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).map(t=>t.v),...(w.astOn?[{l:'Antibiograma',t:'ast',cap:'Ágar Mueller-Hinton, inóculo 0,5 McFarland, 18 h a 35 °C. Clique em “Medir” para ler o diâmetro de cada halo.'}]:[])];
   if(view>=views.length)view=0;const v=views[view];
   let n=0;const step=t=>`<h3><span>${++n}</span>${t}</h3>`;
   const opts=(q,key)=>`<div class="opts">${q.o.map((o,i)=>{const sel=w[key]===i;let cls='';if(w.done){if(o.ok)cls='ok';else if(sel)cls='no'}return`<button class="opt ${cls}" data-q="${key}" data-i="${i}" aria-pressed="${sel}" ${w.done?'disabled':''}><span class="dot"></span><span>${o.t}${w.done&&(o.ok||sel)?`<span class="why">${o.w}</span>`:''}</span></button>`}).join('')}</div>`;
-  const missing=[];if(c.tests&&!w.tests.length)missing.push('testes de bancada');if(c.rows&&Object.keys(w.flags).length<c.rows.length)missing.push(`classificar ${c.rows.length-Object.keys(w.flags).length} resultado(s)`);if(w.q1==null)missing.push('diagnóstico');if(c.ast&&(!w.astOn||Object.keys(w.ast).length<c.ast.disks.length))missing.push('antibiograma');if(w.q2==null)missing.push('pergunta complementar');
+  const missing=[];if(!w.ran)missing.push('coleta e equipamento');if(c.tests&&!w.tests.length)missing.push('testes de bancada');if(c.rows&&Object.keys(w.flags).length<c.rows.length)missing.push(`classificar ${c.rows.length-Object.keys(w.flags).length} resultado(s)`);if(w.q1==null)missing.push('diagnóstico');if(c.ast&&(!w.astOn||Object.keys(w.ast).length<c.ast.disks.length))missing.push('antibiograma');if(w.q2==null)missing.push('pergunta complementar');
   const lab={L:'baixo',N:'normal',H:'alto',A:'alterado',S:'sensível',I:'sensível aumentando exposição',R:'resistente'};
   $('case').innerHTML=`
   <div class="chead${c.em?' urg':''}"><h2>${c.em?'Urgente · ':''}${c.title} · ${c.pac}</h2><span class="sid mono">${c.em&&!w.done?`<span class="ctimer" id="ctimer"></span> · `:''}${c.id} · ${SECT[c.s].n}</span></div>
@@ -553,8 +686,16 @@ function renderCase(){
         <h4>Pontos-chave</h4><ul>${c.key.map(k=>`<li>${k}</li>`).join('')}</ul>
         <div class="go"><button class="btn" id="next">Próximo caso</button><button class="btn alt" id="redo">Refazer este caso</button></div></div>`:''}
       <div class="card">${step('Requisição')}<dl class="req"><dt>Paciente</dt><dd>${c.pac}</dd><dt>Origem</dt><dd>${c.orig}</dd><dt>Material</dt><dd>${c.mat}</dd><dt>Exames</dt><dd>${c.ped}</dd><dt>Clínica</dt><dd>${c.cli}</dd></dl></div>
+      ${(()=>{const P=PRE[c.id],M=MACH[P.m],keys=Object.keys(M.f),need=P.t.flat(),ready=(w.tubes.length&&keys.every(k=>w.cfg[k]!=null));
+        return `<div class="card">${step('Coleta e equipamento')}<p class="caption" style="margin:0 0 10px">Separe os tubos ou recipientes para os exames pedidos.</p>
+        <div class="rack">${TUBES.map(t=>{const on=w.tubes.includes(t.k);let st='';if(w.done){if(on&&need.includes(t.k))st='ok';else if(on)st='no';else if(P.t.some(g=>g.includes(t.k)&&!g.some(x=>w.tubes.includes(x))&&g[0]===t.k))st='miss'}return`<button class="tube ${st}" data-tube="${t.k}" aria-pressed="${on}" ${w.ran?'disabled':''}><span class="tcap" style="background:${t.cap}"></span><span><b>${t.n}</b><small>${t.d}</small></span></button>`}).join('')}</div>
+        ${w.done?`<p class="why" style="margin-top:8px">${[...new Set(need.map(k=>TWHY[k]))].join(' ')}</p>`:''}
+        <h4 class="mh">${M.n}</h4><div class="cfg">${keys.map(k=>{const f=fieldOf(c,k),v=w.cfg[k],ok=f.ok.includes(v);return`<label for="cf-${k}">${f.l}</label><div><select id="cf-${k}" data-cf="${k}" ${w.ran?'disabled':''} class="${w.done?(ok?'sok':'sno'):''}"><option value="">Escolha…</option>${f.o.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${o}</option>`).join('')}</select>${w.done&&!ok?`<span class="fixf">Correto: ${f.o[f.ok[0]]}. ${f.w}</span>`:''}</div>`}).join('')}</div>
+        ${w.ran?'<p class="caption" style="margin-top:10px">Amostra processada. Resultados liberados para análise abaixo.</p>':`<div class="go" style="margin-top:12px"><button class="btn" id="run" ${ready?'':'aria-disabled="true"'}>Processar amostra</button>${ready?'':'<span class="miss">Escolha os tubos e todos os ajustes</span>'}</div>`}</div>`})()}
+      ${!w.ran?'<p class="caption">Os testes, resultados e perguntas aparecem depois que a amostra for processada.</p>':`
       ${c.tests?`<div class="card">${step('Testes de bancada')}<div class="tests">${c.tests.map(t=>`<button class="tb" data-t="${t.n}" ${w.tests.includes(t.n)||w.done?'disabled':''}>${w.tests.includes(t.n)?'✓ ':''}${t.n}</button>`).join('')}</div>
-        ${w.tests.length?`<ul class="tres">${w.tests.map(n=>{const t=c.tests.find(x=>x.n===n);return`<li><b>${t.n}:</b> ${t.r}${w.done&&t.bad?' <em>(sem indicação)</em>':''}</li>`}).join('')}</ul>`:'<p class="caption" style="margin-top:10px">Escolha só os testes que a identificação exige. Testes sem indicação descontam pontos.</p>'}</div>`:''}
+        ${w.pend&&!w.done?(isGram(w.pend)?`<div class="rgp"><b>${w.pend}: adicione os reagentes na ordem</b><div class="bottles">${GRAM.map(g=>`<button class="bot" data-gs="${g.k}" ${w.gseq.length>=4?'disabled':''}><span class="bc" style="background:${g.c}"></span>${g.n}</button>`).join('')}</div><ol class="seq">${w.gseq.map(k=>{const g=GRAM.find(x=>x.k===k);return`<li><span class="bc" style="background:${g.c}"></span>${g.n}${g.t?` · ${g.t}`:''}</li>`}).join('')||'<li class="empty">Lâmina fixada no calor, aguardando reagentes</li>'}</ol><div class="go"><button class="btn" id="gramgo" ${w.gseq.length<4?'aria-disabled="true"':''}>Corar e lavar</button><button class="btn alt" id="gramclr">Recomeçar</button><button class="btn alt" id="pendx">Cancelar</button></div>${w.rgMsg?`<p class="miss">${w.rgMsg}</p>`:''}</div>`:`<div class="rgp"><b>${w.pend}: qual reagente adicionar?</b><div class="opts">${RG[w.pend].o.map((o,i)=>`<button class="opt" data-rg="${i}"><span class="dot"></span><span>${o}</span></button>`).join('')}</div>${w.rgMsg?`<p class="miss">${w.rgMsg}</p>`:''}<button class="btn alt" id="pendx" style="margin-top:8px">Cancelar</button></div>`):''}
+        ${w.tests.length?`<ul class="tres">${w.tests.map(n=>{const t=c.tests.find(x=>x.n===n);const rl=w.rgLog.find(x=>x.t===n);return`<li><b>${t.n}:</b> ${t.r}${rl?`<span class="why">Reagente: ${rl.r}</span>`:''}${w.done&&t.bad?' <em>(sem indicação)</em>':''}</li>`}).join('')}</ul>`:'<p class="caption" style="margin-top:10px">Escolha só os testes que a identificação exige. Testes sem indicação descontam pontos.</p>'}</div>`:''}
       ${c.rows?`<div class="card">${step('Classifique cada resultado')}<div class="scroll"><table><thead><tr><th>Analito</th><th>Resultado</th><th>Referência</th><th>Sua leitura</th></tr></thead><tbody>
         ${c.rows.map((r,i)=>{const f=w.flags[i],st=w.done?(f===r[4]?'right':'wrong'):'';const btns=r[5]?[['N','Normal'],['A','Alterado']]:[['L','↓'],['N','N'],['H','↑']];
         return`<tr class="${st}"><td>${r[0]}</td><td class="v">${r[1]} <span style="color:var(--mute)">${r[2]}</span></td><td class="r">${r[3]}</td><td><span class="seg" role="group" aria-label="${r[0]}">${btns.map(([k,t])=>`<button data-r="${i}" data-k="${k}" aria-pressed="${f===k}" ${w.done?'disabled':''} title="${lab[k]}">${t}</button>`).join('')}</span>${st==='wrong'?`<span class="fixf">Correto: ${lab[r[4]]}</span>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`:''}
@@ -564,7 +705,8 @@ function renderCase(){
         ${c.ast.disks.map((d,i)=>{const m=w.meas.includes(i),f=w.ast[i],st=w.done?(f===sir(d)?'right':'wrong'):'';return`<tr class="${st}"><td><b class="mono">${d.c}</b> ${d.n}</td><td class="v">${m?d.mm+' mm':`<button class="mbtn" data-m="${i}" ${w.done?'disabled':''}>Medir</button>`}</td><td class="r">S ≥ ${d.s} · R &lt; ${d.r}</td><td><span class="seg" role="group" aria-label="${d.n}">${['S','I','R'].map(k=>`<button data-a="${i}" data-k="${k}" aria-pressed="${f===k}" ${w.done||!m?'disabled':''} title="${lab[k]}">${k}</button>`).join('')}</span>${st==='wrong'?`<span class="fixf">Correto: ${sir(d)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>
         <p class="caption">Halo em mm, incluindo o disco de 6 mm. I = sensível, aumentando a exposição (dose maior). Pontos de corte didáticos inspirados no BrCAST/EUCAST; na rotina, use sempre a tabela vigente.</p>`}</div>`:''}
       <div class="card">${step(c.q2.p)}${opts(c.q2,'q2')}</div>
-      ${w.done?'':`<div class="go"><button class="btn" id="send" ${missing.length?'aria-disabled="true"':''}>Liberar laudo</button>${missing.length?`<span class="miss">Falta: ${missing.join(', ')}</span>`:''}</div>`}
+      `}
+      ${w.done||!w.ran?'':`<div class="go"><button class="btn" id="send" ${missing.length?'aria-disabled="true"':''}>Liberar laudo</button>${missing.length?`<span class="miss">Falta: ${missing.join(', ')}</span>`:''}</div>`}
       <p class="foot">Casos e pacientes fictícios, para fins didáticos. Valores de referência variam entre laboratórios, métodos e idade; confira sempre a bula do kit e as diretrizes vigentes.</p>
     </section>
   </div>`;
@@ -607,6 +749,7 @@ function tick(){
 setInterval(tick,1000);
 
 /* ---------- eventos ---------- */
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.cf)return;const w=W(cur);if(w.ran||w.done)return;w.cfg[el.dataset.cf]=el.value===''?undefined:+el.value;if(w.cfg[el.dataset.cf]===undefined)delete w.cfg[el.dataset.cf];view=0;renderCase()});
 function openCase(id){cur=id;view=0;restore(id);render();if(innerWidth<1100)$('case').scrollIntoView({behavior:'smooth'})}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -621,13 +764,22 @@ document.addEventListener('click',e=>{
   if(b.dataset.c){openCase(b.dataset.c);return}
   if(b.dataset.v){view=+b.dataset.v;renderCase();return}
   if(w.done&&!['next','redo'].includes(b.id))return;
-  if(b.dataset.t){w.tests.push(b.dataset.t);const t=c.tests.find(x=>x.n===b.dataset.t);if(t.v)view=c.views.length+c.tests.filter(x=>x.v&&w.tests.includes(x.n)).indexOf(t);renderCase();return}
+  const doTest=n=>{w.tests.push(n);w.pend=null;w.gseq=[];w.rgMsg='';const t=c.tests.find(x=>x.n===n);if(t.v)view=1+c.views.length+c.tests.filter(x=>x.v&&w.tests.includes(x.n)).indexOf(t);renderCase()};
+  if(b.dataset.t&&(isGram(b.dataset.t)||RG[b.dataset.t])){w.pend=b.dataset.t;w.gseq=[];w.rgMsg='';renderCase();return}
+  if(b.id==='pendx'){w.pend=null;w.gseq=[];w.rgMsg='';renderCase();return}
+  if(b.dataset.gs){w.rgMsg='';if(w.gseq.length<4)w.gseq.push(b.dataset.gs);renderCase();return}
+  if(b.id==='gramclr'){w.gseq=[];w.rgMsg='';renderCase();return}
+  if(b.id==='gramgo'){if(b.getAttribute('aria-disabled'))return;const er=gramErr(w.gseq);if(er){w.rgErr++;w.rgMsg='Lâmina perdida: '+er+' Faça um novo esfregaço e tente de novo.';w.gseq=[];renderCase();return}w.rgLog.push({t:w.pend,r:'cristal violeta → lugol → álcool-acetona → safranina'});doTest(w.pend);return}
+  if(b.dataset.rg){const R=RG[w.pend],i=+b.dataset.rg;if(i!==R.ok){w.rgErr++;w.rgMsg=`“${R.o[i]}” não serve para ${w.pend}: a reação não acontece e o reagente foi perdido. Tente de novo.`;renderCase();return}w.rgLog.push({t:w.pend,r:R.o[i]+'. '+R.w});doTest(w.pend);return}
+  if(b.dataset.t){w.tests.push(b.dataset.t);const t=c.tests.find(x=>x.n===b.dataset.t);if(t.v)view=1+c.views.length+c.tests.filter(x=>x.v&&w.tests.includes(x.n)).indexOf(t);renderCase();return}
+  if(b.dataset.tube&&!w.ran){const k=b.dataset.tube;w.tubes=w.tubes.includes(k)?w.tubes.filter(x=>x!==k):[...w.tubes,k];view=0;renderCase();return}
+  if(b.id==='run'){if(b.getAttribute('aria-disabled'))return;w.ran=true;view=0;renderCase();return}
   if(b.dataset.r){w.flags[b.dataset.r]=b.dataset.k;renderCase();return}
   if(b.dataset.a){w.ast[b.dataset.a]=b.dataset.k;renderCase();return}
-  if(b.dataset.m){w.meas.push(+b.dataset.m);w.lastM=+b.dataset.m;view=c.views.length+(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).length;renderCase();return}
+  if(b.dataset.m){w.meas.push(+b.dataset.m);w.lastM=+b.dataset.m;view=1+c.views.length+(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).length;renderCase();return}
   if(b.dataset.q){w[b.dataset.q]=+b.dataset.i;renderCase();return}
-  if(b.id==='incub'){w.astOn=true;view=c.views.length+(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).length;renderCase();return}
-  if(b.id==='send'){if(b.getAttribute('aria-disabled'))return;w.done=true;if(c.em){stopAlerta();w.el=Math.round((Date.now()-w.t0)/1000);schedule()}const g=grade(c,w);saved[cur]={total:g.total,w:{tests:w.tests,flags:w.flags,q1:w.q1,q2:w.q2,astOn:w.astOn,ast:w.ast,meas:w.meas,el:w.el}};save();render();$('case').scrollIntoView({behavior:'smooth'});return}
+  if(b.id==='incub'){w.astOn=true;view=1+c.views.length+(c.tests||[]).filter(t=>t.v&&w.tests.includes(t.n)).length;renderCase();return}
+  if(b.id==='send'){if(b.getAttribute('aria-disabled'))return;w.done=true;if(c.em){stopAlerta();w.el=Math.round((Date.now()-w.t0)/1000);schedule()}const g=grade(c,w);saved[cur]={total:g.total,w:{rgErr:w.rgErr,rgLog:w.rgLog,tubes:w.tubes,cfg:w.cfg,ran:w.ran,tests:w.tests,flags:w.flags,q1:w.q1,q2:w.q2,astOn:w.astOn,ast:w.ast,meas:w.meas,el:w.el}};save();render();$('case').scrollIntoView({behavior:'smooth'});return}
   if(b.id==='redo'){work[cur]=fresh();delete saved[cur];save();view=0;render();return}
   if(b.id==='next'){const list=CASES.filter(x=>filt==='all'||x.s===filt);const nx=list.find(x=>!saved[x.id])||list[(list.findIndex(x=>x.id===cur)+1)%list.length]||CASES[0];openCase(nx.id);return}
 });

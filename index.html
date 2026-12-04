@@ -452,7 +452,7 @@ const ALL=[...CASES,...EMERG];
 /* ---------- estado ---------- */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let saved=load('bioteste-v1',{}),meta=load('bioteste-meta',{urg:true,trig:[]});
+let saved=load('bioteste-v1',{}),meta=load('bioteste-meta',{urg:true,trig:[]});if(meta.som===undefined)meta.som=true;
 const save=()=>store('bioteste-v1',saved),saveMeta=()=>store('bioteste-meta',meta);
 let filt='all',cur=CASES[0].id,work={},view=0,touched=false,nextAt=0,pending=null;
 const fresh=()=>({tests:[],flags:{},q1:null,q2:null,done:false,astOn:false,ast:{},meas:[],lastM:null,t0:null,el:null});
@@ -481,7 +481,7 @@ function renderTop(){
   $('filters').innerHTML=[['all','Todos'],...Object.entries(SECT).map(([k,v])=>[k,v.n])].map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('');
   const list=[...EMERG.filter(e=>meta.trig.includes(e.id)),...CASES].filter(c=>filt==='all'||c.s===filt);
   $('qlist').innerHTML=list.map(c=>{const r=saved[c.id];return`<button class="qi${c.em?' em':''}" data-c="${c.id}" aria-current="${cur===c.id}"><span class="cap" style="background:${c.cap}"></span><span><strong>${c.em?'Urgente · ':''}${c.title}</strong><small>${SECT[c.s].n} · <span class="mono">${c.id}</span></small></span>${r?`<span class="badge ${r.total>=80?'b-ok':'b-mid'}">${r.total}%</span>`:c.em?'<span class="badge b-urg">STAT</span>':'<span class="badge b-new">novo</span>'}</button>`}).join('');
-  $('urgset').innerHTML=`<button class="chip" id="urgtoggle" aria-pressed="${meta.urg}">Urgências aleatórias: ${meta.urg?'ligadas':'desligadas'}</button>${EMERG.some(e=>!meta.trig.includes(e.id))?'<button class="chip" id="urgnow">Chamar urgência agora</button>':''}`;
+  $('urgset').innerHTML=`<button class="chip" id="urgtoggle" aria-pressed="${meta.urg}">Urgências aleatórias: ${meta.urg?'ligadas':'desligadas'}</button><button class="chip" id="som" aria-pressed="${meta.som}">Sirene: ${meta.som?'ligada':'desligada'}</button>${EMERG.some(e=>!meta.trig.includes(e.id))?'<button class="chip" id="urgnow">Chamar urgência agora</button>':''}`;
   tick();
 }
 function renderCase(){
@@ -529,7 +529,19 @@ function render(){renderTop();renderCase()}
 
 /* ---------- urgências ---------- */
 const schedule=()=>{nextAt=Date.now()+(60+Math.random()*90)*1000};
-function beep(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.28,.56].forEach(t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;g.gain.setValueAtTime(.12,A.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+t+.22);o.connect(g).connect(A.destination);o.start(A.currentTime+t);o.stop(A.currentTime+t+.24)})}catch(e){}}
+let AC=null,sirenStop=null;
+const unlock=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+function stopSiren(){if(sirenStop){sirenStop();sirenStop=null}}
+function beep(){
+  if(!meta.som)return;unlock();if(!AC)return;stopSiren();
+  try{const t=AC.currentTime,dur=7,o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();
+    o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=2200;
+    for(let i=0;i<dur/1.4;i++){const s=t+i*1.4;[o,o2].forEach((x,k)=>{const m=k?1.005:1;x.frequency.setValueAtTime(620*m,s);x.frequency.linearRampToValueAtTime(1350*m,s+.7);x.frequency.linearRampToValueAtTime(620*m,s+1.4)})}
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.15);g.gain.setValueAtTime(.16,t+dur-.4);g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(f);o2.connect(f);f.connect(g).connect(AC.destination);o.start(t);o2.start(t);o.stop(t+dur);o2.stop(t+dur);
+    sirenStop=()=>{try{const n=AC.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.15);o.stop(n+.2);o2.stop(n+.2)}catch(e){}};
+  }catch(e){}
+}
 function trigger(){
   const pool=EMERG.filter(e=>!meta.trig.includes(e.id));if(!pool.length)return;
   const e=pool[Math.floor(Math.random()*pool.length)];meta.trig.push(e.id);saveMeta();pending=e.id;
@@ -549,10 +561,11 @@ setInterval(tick,1000);
 function openCase(id){cur=id;view=0;restore(id);render();if(innerWidth<1100)$('case').scrollIntoView({behavior:'smooth'})}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(!touched){touched=true;if(!nextAt)schedule()}
+  unlock();if(!touched){touched=true;if(!nextAt)schedule()}
   const c=byId(cur),w=W(cur);
-  if(b.id==='assume'){$('alarm').hidden=true;openCase(pending);return}
-  if(b.id==='later'){$('alarm').hidden=true;renderTop();return}
+  if(b.id==='assume'){stopSiren();$('alarm').hidden=true;openCase(pending);return}
+  if(b.id==='later'){stopSiren();$('alarm').hidden=true;renderTop();return}
+  if(b.id==='som'){meta.som=!meta.som;saveMeta();if(!meta.som)stopSiren();else beep();renderTop();return}
   if(b.id==='urgtoggle'){meta.urg=!meta.urg;saveMeta();if(meta.urg)schedule();renderTop();return}
   if(b.id==='urgnow'){if(!openEm())trigger();else openCase(openEm().id);return}
   if(b.dataset.f){filt=b.dataset.f;renderTop();return}

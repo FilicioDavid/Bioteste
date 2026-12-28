@@ -10,6 +10,7 @@
 button{touch-action:manipulation}
 select,input,textarea{font-size:16px!important}
 #set-vib{display:none}
+@media(max-width:350px){.top h1{font-size:17px}.pchip .xpb{display:none}}
 .iosinst{display:flex;gap:8px;align-items:center;background:var(--warnbg);padding:8px 8px 8px 16px;font-size:14px;line-height:1.4}
 .iosinst p{margin:0;flex:1}
 .iosinst button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:22px}`;

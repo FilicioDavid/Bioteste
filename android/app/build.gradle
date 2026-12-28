@@ -1,0 +1,93 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Chave de envio: android/chave.properties (fora do git) com arquivo, senha e apelido.
+def arquivoChave = rootProject.file('chave.properties')
+def chave = new Properties()
+if (arquivoChave.exists()) arquivoChave.withInputStream { chave.load(it) }
+
+android {
+    namespace = 'app.bioteste.bancada'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'app.bioteste.bancada'
+        minSdk = 26
+        targetSdk = 36
+        // Aumente os dois a cada envio à loja.
+        versionCode = 1
+        versionName = '1.0'
+    }
+
+    signingConfigs {
+        if (arquivoChave.exists()) {
+            envio {
+                storeFile = rootProject.file(chave.arquivo)
+                storePassword = chave.senha
+                keyAlias = chave.apelido
+                keyPassword = chave.senha
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName('envio')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// Copia o site da raiz do repositório para dentro do app, com as fontes embutidas.
+// Não há cópia do jogo aqui: basta gerar o app de novo depois de mudar o index.html.
+abstract class PrepararJogo extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getSite()
+
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getExtras()
+
+    @OutputDirectory
+    abstract DirectoryProperty getSaida()
+
+    @Inject
+    abstract FileSystemOperations getFs()
+
+    @TaskAction
+    void preparar() {
+        fs.sync {
+            from(site.asFileTree)
+            from(extras) { into 'app' }
+            into saida
+        }
+        def index = saida.file('index.html').get().asFile
+        def html = index.getText('UTF-8')
+        if (!html.contains('<head>')) throw new GradleException('index.html sem <head>')
+        html = html.replaceAll(/<link\b[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/, '')
+        html = html.replaceFirst('<head>', '<head>\n<script src="app/app.js"></script>\n<link rel="stylesheet" href="app/fonts/fontes.css">')
+        def externo = html =~ /(?:src|href)=["']https?:[^"']*|url\(["']?https?:[^)]*|@import[^;]*https?:[^;]*/
+        if (externo) throw new GradleException("O app funciona sem internet, mas index.html usa: ${externo[0]}")
+        index.setText(html, 'UTF-8')
+    }
+}
+
+def raiz = rootProject.file('..')
+def prepararJogo = tasks.register('prepararJogo', PrepararJogo) {
+    site.from(fileTree(raiz) {
+        include '**/*.html', '**/*.css', '**/*.js', '**/*.json', '**/*.mp3', '**/*.ogg', '**/*.wav',
+                '**/*.png', '**/*.jpg', '**/*.webp', '**/*.svg', '**/*.woff2'
+        exclude 'android/**', 'loja/**', 'node_modules/**', '.*/**'
+    })
+    extras = rootProject.file('web')
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(prepararJogo) { it.saida }
+    }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bioteste Bancada</string>
+    <string name="aviso_titulo">Antes de começar</string>
+    <string name="aviso_texto">Este é um jogo de estudo, com casos e pacientes fictícios.\n\nNão é um dispositivo médico e não diagnostica, trata, cura nem previne nenhuma condição de saúde. Não use em pacientes reais. Para questões de saúde, procure um profissional.\n\nO app é independente e não representa nenhum órgão do governo. Em uma emergência real, ligue 192.</string>
+    <string name="entendi">Entendi</string>
+    <string name="fechar">Fechar</string>
+</resources>

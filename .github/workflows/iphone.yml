@@ -1,0 +1,83 @@
+name: App iPhone
+
+on:
+  pull_request:
+    paths: [ios/**, iphone/**, index.html, alerta.mp3, privacidade.html, android/web/fonts/**, .github/workflows/iphone.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - run: xcodegen
+        working-directory: ios
+      - name: Compilar
+        working-directory: ios
+        run: |
+          xcodebuild build-for-testing -project Bioteste.xcodeproj -scheme Bioteste \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Testar nos dois tamanhos de tela pedidos pela App Store
+        working-directory: ios
+        run: |
+          xcrun simctl list devices available | grep iPhone
+          for nome in "iPhone 17 Pro" "iPhone 17 Pro Max"; do
+            pasta=$(echo "$nome" | tr ' ' '-')
+            id=$(xcrun simctl create "Bioteste $pasta" "$nome")
+            xcrun simctl boot "$id"
+            xcrun simctl bootstatus "$id" -b
+            xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+            xcodebuild test-without-building -project Bioteste.xcodeproj -scheme Bioteste \
+              -destination "id=$id" -derivedDataPath build -resultBundlePath "build/$pasta.xcresult"
+            xcrun xcresulttool export attachments --path "build/$pasta.xcresult" --output-path "build/capturas/$pasta"
+            xcrun simctl shutdown "$id"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: ios/build/capturas
+
+  # Envio à App Store Connect: só roda à mão, na aba Actions. Os segredos estão descritos em ios/README.md.
+  enviar:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      ASC_CHAVE: ${{ secrets.ASC_CHAVE }}
+      ASC_CHAVE_ID: ${{ secrets.ASC_CHAVE_ID }}
+      ASC_EMISSOR: ${{ secrets.ASC_EMISSOR }}
+      APPLE_EQUIPE: ${{ secrets.APPLE_EQUIPE }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Conferir segredos
+        run: |
+          for s in ASC_CHAVE ASC_CHAVE_ID ASC_EMISSOR APPLE_EQUIPE; do
+            [ -n "${!s}" ] || { echo "::error::Falta o segredo $s (veja ios/README.md)"; exit 1; }
+          done
+      - run: brew install xcodegen
+      - run: xcodegen
+        working-directory: ios
+      - name: Gerar, assinar e enviar
+        working-directory: ios
+        run: |
+          chave="$RUNNER_TEMP/chave.p8"
+          (umask 077; printf '%s\n' "$ASC_CHAVE" > "$chave")
+          trap 'rm -f "$chave"' EXIT
+          # A assinatura acontece na exportação, com o certificado que a Apple guarda na nuvem.
+          xcodebuild archive -project Bioteste.xcodeproj -scheme Bioteste -destination 'generic/platform=iOS' \
+            -archivePath build/Bioteste.xcarchive CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO -quiet
+          plutil -create xml1 build/envio.plist
+          plutil -insert method -string app-store-connect build/envio.plist
+          plutil -insert destination -string upload build/envio.plist
+          plutil -insert signingStyle -string automatic build/envio.plist
+          plutil -insert teamID -string "$APPLE_EQUIPE" build/envio.plist
+          xcodebuild -exportArchive -archivePath build/Bioteste.xcarchive -exportOptionsPlist build/envio.plist \
+            -exportPath build/envio -allowProvisioningUpdates -authenticationKeyPath "$chave" \
+            -authenticationKeyID "$ASC_CHAVE_ID" -authenticationKeyIssuerID "$ASC_EMISSOR"

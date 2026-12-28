@@ -57,5 +57,16 @@ Confira cada resposta antes de enviar: quem declara é o dono da conta.
 | Segurança dos dados | Não coleta nem compartilha dados |
 | App do governo | Não |
 | Recursos financeiros | Nenhum |
-| Apps de saúde | Referência e educação médica |
+| Apps de saúde | O app não oferece recursos de saúde (é um jogo com casos fictícios). Leia a observação abaixo |
 | Classificação de conteúdo | Declare ferimentos e sangue em desenho, violência citada nos casos (arma de fogo e arma branca) e a menção a suicídio na lista de circunstâncias do óbito |
+
+### Observação sobre o formulário de apps de saúde
+
+O Google não diz como tratar jogos com casos fictícios. A resposta acima é uma interpretação: o jogo não
+cuida da saúde do jogador nem apoia o atendimento de pacientes reais. A categoria "Referência e educação
+médica" também cita recursos educativos para profissionais de saúde, e apps de saúde exigem conta de
+organização. Se o Google discordar na revisão, corrija a declaração e mude o tipo da conta.
+
+- [Formulário de apps de saúde](https://support.google.com/googleplay/android-developer/answer/14738291)
+- [Categorias de apps de saúde](https://support.google.com/googleplay/android-developer/answer/13996367)
+- [Tipos de conta](https://support.google.com/googleplay/android-developer/answer/13634885)

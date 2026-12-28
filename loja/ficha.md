@@ -22,7 +22,7 @@ O que você encontra:
 • Antibiograma, esfregaço, sedimento e placas de cultura desenhados na tela
 • Controle de qualidade com gráfico de Levey-Jennings e regras de Westgard
 • Urgências que chegam de surpresa, com cronômetro
-• Módulo de trauma com 9 ocorrências, avaliação XABCDE, RCP no ritmo e ficha de atendimento
+• Módulo de trauma e resgate com 9 ocorrências, avaliação XABCDE, RCP no ritmo e ficha de atendimento
 • Funciona sem internet, sem cadastro e sem anúncios
 
 Aviso importante

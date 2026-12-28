@@ -3,13 +3,15 @@
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (!ios) return;
+  // No app da App Store (pasta ios), a vibração funciona e não há o que instalar.
+  const app = !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.vibrar);
 
   // Campos com letra menor que 16px fazem o Safari dar zoom na tela. O Safari também não tem vibração.
   const css = document.createElement('style');
   css.textContent = `html{-webkit-text-size-adjust:100%}
 button{touch-action:manipulation}
 select,input,textarea{font-size:16px!important}
-#set-vib{display:none}
+${app ? '' : '#set-vib{display:none}'}
 @media(max-width:350px){.top h1{font-size:17px}.pchip .xpb{display:none}}
 .iosinst{display:flex;gap:8px;align-items:center;background:var(--warnbg);padding:8px 8px 8px 16px;font-size:14px;line-height:1.4}
 .iosinst p{margin:0;flex:1}
@@ -55,13 +57,13 @@ select,input,textarea{font-size:16px!important}
   }, true);
 
   // Abre sem internet depois da primeira visita.
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!app && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // No Safari, ensina a instalar. O app instalado guarda o progresso separado do Safari.
   const instalado = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   let visto = false;
   try { visto = !!localStorage.getItem('bioteste-iphone-dica'); } catch (e) {}
-  if (instalado || visto) return;
+  if (app || instalado || visto) return;
   document.addEventListener('DOMContentLoaded', () => {
     const d = document.createElement('div');
     d.className = 'iosinst';

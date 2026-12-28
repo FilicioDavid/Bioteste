@@ -81,7 +81,7 @@ def prepararJogo = tasks.register('prepararJogo', PrepararJogo) {
     site.from(fileTree(raiz) {
         include '**/*.html', '**/*.css', '**/*.js', '**/*.json', '**/*.mp3', '**/*.ogg', '**/*.wav',
                 '**/*.png', '**/*.jpg', '**/*.webp', '**/*.svg', '**/*.woff2'
-        exclude 'android/**', 'loja/**', 'node_modules/**', '.*/**'
+        exclude 'android/**', 'ios/**', 'loja/**', 'node_modules/**', '.*/**'
     })
     extras = rootProject.file('web')
 }

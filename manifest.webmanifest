@@ -1,0 +1,15 @@
+{
+  "name": "Bioteste Bancada",
+  "short_name": "Bioteste",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3d1d5c",
+  "theme_color": "#3d1d5c",
+  "icons": [
+    { "src": "iphone/icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "iphone/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

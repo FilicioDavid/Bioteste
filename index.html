@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bioteste Bancada</title>
-<meta name="claude:search" content="Jogo educativo de biomedicina que simula a rotina de um laboratório de análises clínicas e o atendimento pré-hospitalar do SAMU ao trauma. O jogador lê placas, lâminas e tubos, libera laudos, segue o XABCDE com monitor, RCP e ficha, e sobe de nível com XP e conquistas. Interface roxa com navegação inferior no celular.">
+<meta name="claude:search" content="Jogo educativo de biomedicina que simula a rotina de um laboratório de análises clínicas e o atendimento pré-hospitalar de resgate ao trauma. O jogador lê placas, lâminas e tubos, libera laudos, segue o XABCDE com monitor, RCP e ficha, e sobe de nível com XP e conquistas. Interface roxa com navegação inferior no celular.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -272,7 +272,7 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
 .bdg{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--bg);font-size:13px}
 .bdg .bi{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--mute);font-size:20px}
 .bdg.on .bi{background:#ffd166;color:#3d1d5c}.bdg.off{opacity:.55}.bdg b{display:block;font-size:13px}.bdg span{color:var(--mute);font-size:12px}
-/* SAMU HUD */
+/* Resgate HUD */
 .tstrip{display:none}
 @media(max-width:900px){
  .tstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:sticky;top:60px;z-index:8;background:#0b1016;color:#dfe8ef;border-radius:12px;padding:6px 8px 7px;margin:0 0 10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
@@ -335,7 +335,7 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
     <h1>Bioteste · Bancada</h1>
     <p>Simulador de rotina de laboratório de análises clínicas</p>
   </div>
-  <div class="modes" role="group" aria-label="Módulo"><button id="mlab" aria-pressed="true">Laboratório</button><button id="mtr" aria-pressed="false">Trauma · SAMU</button><button id="mprog" aria-pressed="false">Progresso</button></div>
+  <div class="modes" role="group" aria-label="Módulo"><button id="mlab" aria-pressed="true">Laboratório</button><button id="mtr" aria-pressed="false">Trauma · Resgate</button><button id="mprog" aria-pressed="false">Progresso</button></div>
   <div class="stats" id="stats"></div>
   <div class="hudr"><button class="pchip" id="pchip" aria-label="Ver progresso"></button><button class="ib" id="hset" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="ib" id="hhelp" aria-label="Como jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h0"/></svg></button></div>
 </header>
@@ -352,7 +352,7 @@ tr.wrong td:last-child .seg{outline:2px solid var(--bad)}
   <main class="case" id="tcase"></main>
 </div>
 <div id="prog" hidden><main class="pv" id="pcase"></main></div>
-<nav class="bnav" aria-label="Módulos"><button id="nlab" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></svg>Laboratório</button><button id="ntr" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>SAMU</button><button id="nprog" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Progresso</button></nav>
+<nav class="bnav" aria-label="Módulos"><button id="nlab" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></svg>Laboratório</button><button id="ntr" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Resgate</button><button id="nprog" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Progresso</button></nav>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="sheet" id="sheet" hidden></div>
 <div class="alarm" id="alarm" hidden></div>
@@ -1035,7 +1035,7 @@ document.addEventListener('click',e=>{
   if(b.id==='redo'){work[cur]=fresh();delete saved[cur];save();view=0;render();return}
   if(b.id==='next'){const list=CASES.filter(x=>filt==='all'||x.s===filt);const nx=list.find(x=>!saved[x.id])||list[(list.findIndex(x=>x.id===cur)+1)%list.length]||CASES[0];openCase(nx.id);return}
 });
-/* =================== MÓDULO TRAUMA · SAMU =================== */
+/* =================== MÓDULO TRAUMA · Resgate =================== */
 const REG={
  cabeca:{n:'Cabeça',s:'<circle cx="150" cy="48" r="32"/>'},
  pescoco:{n:'Pescoço',s:'<rect x="136" y="78" width="28" height="24" rx="6"/>'},
@@ -1066,7 +1066,7 @@ const XORD=['pressao','torniq','empac','estab','cinta'],AORD=['jaw','guedel','as
 const TRAUMA=[
 {id:'TR-01',ob:{a:1,c:0},t:'Colisão moto x carro',vit:'Lucas M., 24 anos, M',nat:0,mec:0,desp:'Motociclista com capacete colidiu com carro a cerca de 60 km/h. Está no asfalto, consciente, gritando de dor. Trânsito ainda passando ao lado.',
  wounds:[{r:'coxaD',art:1,l:'Fratura exposta de fêmur direito com sangramento em jato'}],init:{loss:1000,bleed:3,gcs:14,fr:26,spo2:94,pneumo:0},
- need:{cena:'Via com trânsito: sinalizar e garantir a segurança antes de tudo.',torniq:'Sangramento arterial de membro: torniquete 5–7 cm acima da ferida, nunca sobre a articulação.',acesso:'Acesso venoso para volume e medicação.',txa:'Choque hemorrágico com menos de 3 h: ácido tranexâmico 1 g IV em 10 min.',o2:'Choque reduz a oferta de O₂.',colar:'Cinemática de alta energia: restrição de movimento da coluna.',glasgow:'Registrar o nível de consciência.',manta:'Hipotermia piora a coagulopatia (tríade letal).',regula:'Toda conduta do SAMU passa pela regulação médica, que define o destino.'},
+ need:{cena:'Via com trânsito: sinalizar e garantir a segurança antes de tudo.',torniq:'Sangramento arterial de membro: torniquete 5–7 cm acima da ferida, nunca sobre a articulação.',acesso:'Acesso venoso para volume e medicação.',txa:'Choque hemorrágico com menos de 3 h: ácido tranexâmico 1 g IV em 10 min.',o2:'Choque reduz a oferta de O₂.',colar:'Cinemática de alta energia: restrição de movimento da coluna.',glasgow:'Registrar o nível de consciência.',manta:'Hipotermia piora a coagulopatia (tríade letal).',regula:'Toda conduta da equipe de resgate passa pela regulação médica, que define o destino.'},
  bad:{guedel:'Paciente com Glasgow 14 não tolera Guedel: provoca vômito e aspiração.',hiperext:'No trauma, inclinar a cabeça pode lesar a medula. Use a anteriorização da mandíbula.',adrena:'Adrenalina não trata choque hemorrágico; só é indicada na PCR.',desfib:'Não há ritmo chocável.',desc:'Não há pneumotórax hipertensivo: a punção causa um pneumotórax.'},
  les:['Fratura exposta de fêmur direito','Choque hemorrágico','TCE grave','Pneumotórax hipertensivo','Fratura de pelve'],lesOk:[0,1]},
 {id:'TR-02',ob:{a:2,c:1},t:'Ferimento por arma de fogo',vit:'Rafael S., 31 anos, M',nat:1,mec:1,desp:'Baleado no peito durante assalto. A polícia está no local. Vítima sentada no chão, muito ansiosa e com falta de ar. Ferida faz barulho de “sopro” ao respirar.',
@@ -1258,7 +1258,7 @@ function tgrade(c,s){
 }
 
 
-/* ---------- sons do SAMU ---------- */
+/* ---------- sons do Resgate ---------- */
 let monT=null;
 if(meta.mon===undefined)meta.mon=true;
 function tone(f,d,vol=.08,type='sine',when=0){if(!AC)return;try{const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -1277,7 +1277,7 @@ function pain(c,s){if(c.init.gcs<13||(s.arrest&&!s.rosc))return;const ph=PAIN[Ma
 const CAUSA_A=['Traumatismo cranioencefálico grave','Choque hemorrágico','Pneumotórax hipertensivo','Parada cardiorrespiratória'];
 const CIRC=['Acidente','Homicídio (agressão)','Suicídio','Ignorada'];
 const CRIT=['Lesão evidentemente incompatível com a vida','Rigidez cadavérica','Livores fixos','Ausência de pulso e de atividade após reanimação sem resposta'];
-const EMISSOR=['IML, por ser morte por causa externa','Médico do SAMU que constatou','Médico da UBS do paciente','Cartório de registro civil'];
+const EMISSOR=['IML, por ser morte por causa externa','Médico da equipe de resgate que constatou','Médico da UBS do paciente','Cartório de registro civil'];
 const CORPO=['Preservar o local, não retirar dispositivos e aguardar polícia e perícia','Levar o corpo na ambulância para o hospital','Liberar o corpo para a família','Remover o corpo da via para liberar o trânsito'];
 function obGrade(c,s){const r=s.rep,R=[],chk=(ok,l,right)=>{R.push([ok,l,right]);return ok?1:0};let p=0;
   const m=/(\d+):(\d+)/.exec(r.oh||'');p+=chk(m&&Math.abs((+m[1])*60+(+m[2])-s.tob)<=30,'Horário da constatação',clock(s.tob));
@@ -1326,10 +1326,10 @@ function trender(fromTick){
     <h4>${s.stage==='obito'?'Correção do registro de óbito':'Correção da ficha'}</h4><ul class="deb">${g.R.map(([ok,l,r])=>`<li class="${ok?'ok':'no'}"><b>${ok?'✓':'✗'} ${l}</b>${ok?'':`<span>Correto: ${r}</span>`}</li>`).join('')}</ul>
     <div class="go"><button class="btn" id="tnext">Próximo caso</button><button class="btn alt" id="tredo">Refazer este caso</button></div></div>`:'';
   $('tcase').classList.toggle('live',live&&s.run);
-  $('tcase').innerHTML=`<div class="chead urg"><h2>${c.t} · ${c.vit}</h2><span class="sid mono">${c.id} · SAMU 192 <button class="chip" id="tguia" aria-pressed="${!!meta.guia}">${meta.guia?'Modo guiado':'Modo prova'}</button></span></div>
+  $('tcase').innerHTML=`<div class="chead urg"><h2>${c.t} · ${c.vit}</h2><span class="sid mono">${c.id} · Resgate <button class="chip" id="tguia" aria-pressed="${!!meta.guia}">${meta.guia?'Modo guiado':'Modo prova'}</button></span></div>
   ${live&&s.run?`<div class="tstrip" id="tstrip">${stripHtml(c,s)}</div>`:''}
   ${res}
-  ${!s.run&&!s.stage&&!s.done&&!s.log.length?`<div class="card now disp"><h3>Chamado da Central 192</h3><p>${c.desp}</p><p class="caption">O tempo de cena corre 6 s a cada segundo real. Siga o XABCDE: hemorragia exsanguinante, via aérea com proteção da coluna, respiração, circulação, neurológico e exposição. Ações que exigem um local pedem um clique no corpo.</p><button class="btn red" id="tstart">Chegar à cena</button></div>`:''}
+  ${!s.run&&!s.stage&&!s.done&&!s.log.length?`<div class="card now disp"><h3>Chamado da central de regulação</h3><p>${c.desp}</p><p class="caption">O tempo de cena corre 6 s a cada segundo real. Siga o XABCDE: hemorragia exsanguinante, via aérea com proteção da coluna, respiração, circulação, neurológico e exposição. Ações que exigem um local pedem um clique no corpo.</p><button class="btn red" id="tstart">Chegar à cena</button></div>`:''}
   ${form}${oform}
   <div class="tgrid">
     <section class="tleft">
@@ -1382,9 +1382,9 @@ function lvlOf(x){let i=0;while(i<LVS.length-1&&x>=LVS[i+1][0])i++;const nx=LVS[
 function BADGES(){const L=id=>saved[id]?saved[id].total:null,T=id=>tsaved[id];const sec=k=>CASES.filter(c=>c.s===k).every(c=>(L(c.id)||0)>=70);
  return[['Primeiro laudo','Libere o primeiro laudo',ALL.some(c=>saved[c.id])],['Plantonista','Atenda 4 urgências do laboratório',EMERG.filter(c=>saved[c.id]).length>=4],
  ['Microbiologista','Toda a microbiologia com 70% ou mais',sec('micro')],['Hematologista','Toda a hematologia com 70% ou mais',sec('hemato')],['Bioquímico','Toda a bioquímica com 70% ou mais',sec('bioq')],
- ['Bancada completa',`Os ${CASES.length} casos de rotina liberados`,CASES.every(c=>saved[c.id])],['Socorrista','Primeiro atendimento do SAMU concluído',Object.keys(tsaved).length>0],
+ ['Bancada completa',`Os ${CASES.length} casos de rotina liberados`,CASES.every(c=>saved[c.id])],['Socorrista','Primeiro atendimento de resgate concluído',Object.keys(tsaved).length>0],
  ['Mãos de ouro','PCR do TR-05 revertida com 80% ou mais',(T('TR-05')||0)>=80],['Hemorragia sob controle','TR-01, TR-07 e TR-08 com 80% ou mais',['TR-01','TR-07','TR-08'].every(i=>(T(i)||0)>=80)],
- ['Equipe 192',`As ${TRAUMA.length} ocorrências do SAMU concluídas`,TRAUMA.every(c=>tsaved[c.id]!=null)],['Nota máxima','100% em qualquer caso',ALL.some(c=>L(c.id)===100)||Object.values(tsaved).some(v=>v===100)]]}
+ ['Equipe de resgate',`As ${TRAUMA.length} ocorrências de resgate concluídas`,TRAUMA.every(c=>tsaved[c.id]!=null)],['Nota máxima','100% em qualquer caso',ALL.some(c=>L(c.id)===100)||Object.values(tsaved).some(v=>v===100)]]}
 function hudRefresh(){const x=xpNow(),L=lvlOf(x);
  $('pchip').innerHTML=`<span class="lv">${L.i+1}</span><span><span class="ptx">${L.name}</span><small>${x} XP${L.next?` · faltam ${L.next-x}`:''}</small><span class="xpb"><i style="width:${L.pct}%"></i></span></span>`;
  $('pchip').setAttribute('aria-label',`Nível ${L.i+1}, ${L.name}, ${x} XP. Ver progresso`);
@@ -1399,19 +1399,19 @@ function prender(){const x=xpNow(),L=lvlOf(x);
  const tr=TRAUMA.filter(c=>tsaved[c.id]!=null).map(c=>tsaved[c.id]),tavg=tr.length?Math.round(tr.reduce((a,b)=>a+b,0)/tr.length):null;
  const bar=(n,vals,tot)=>{const a=vals.length?Math.round(vals.reduce((p,q)=>p+q,0)/vals.length):0;return`<div class="bar"><span>${n}</span><i><b style="width:${a}%"></b></i><span class="mono">${vals.length}/${tot}</span></div>`};
  const B=BADGES();
- $('pcase').innerHTML=`<div class="lvcard"><div class="ring" style="--p:${L.pct}%"><b>${L.i+1}</b></div><div><h2>${L.name}</h2><p>${x} XP${L.next?` · ${L.next-x} XP para ${LVS[L.i+1][1]}`:' · nível máximo'}</p><p>Cada laudo vale a nota em XP. Cada atendimento do SAMU vale a nota × 1,5.</p></div></div>
+ $('pcase').innerHTML=`<div class="lvcard"><div class="ring" style="--p:${L.pct}%"><b>${L.i+1}</b></div><div><h2>${L.name}</h2><p>${x} XP${L.next?` · ${L.next-x} XP para ${LVS[L.i+1][1]}`:' · nível máximo'}</p><p>Cada laudo vale a nota em XP. Cada atendimento de resgate vale a nota × 1,5.</p></div></div>
  <div class="pgrid"><section class="pbox"><h3>Laboratório</h3><div class="kp"><div><b>${reg.length}/${CASES.length}</b><span>laudos de rotina</span></div><div><b>${urg.length}/${EMERG.length}</b><span>urgências</span></div><div><b>${lavg!=null?lavg+'%':'–'}</b><span>acerto médio</span></div></div>
  ${Object.entries(SECT).map(([k,v])=>{const cs=CASES.filter(c=>c.s===k);return bar(v.n,cs.filter(c=>saved[c.id]).map(c=>saved[c.id].total),cs.length)}).join('')}</section>
- <section class="pbox"><h3>Trauma · SAMU</h3><div class="kp"><div><b>${tr.length}/${TRAUMA.length}</b><span>ocorrências</span></div><div><b>${tavg!=null?tavg+'%':'–'}</b><span>acerto médio</span></div><div><b>${tr.filter(v=>v>=90).length}</b><span>com 3 estrelas</span></div></div>
+ <section class="pbox"><h3>Trauma · Resgate</h3><div class="kp"><div><b>${tr.length}/${TRAUMA.length}</b><span>ocorrências</span></div><div><b>${tavg!=null?tavg+'%':'–'}</b><span>acerto médio</span></div><div><b>${tr.filter(v=>v>=90).length}</b><span>com 3 estrelas</span></div></div>
  ${TRAUMA.map(c=>`<div class="bar"><span>${c.id}</span><i><b style="width:${tsaved[c.id]||0}%"></b></i><span class="mono">${tsaved[c.id]!=null?tsaved[c.id]+'%':'–'}</span></div>`).join('')}</section></div>
  <section class="pbox" style="margin-top:14px"><h3>Conquistas · ${B.filter(b=>b[2]).length}/${B.length}</h3><div class="badges">${B.map(([n,d,on])=>`<div class="bdg ${on?'on':'off'}"><div class="bi">${on?'★':'☆'}</div><b>${n}</b><span>${d}</span></div>`).join('')}</div></section>
  <div class="go" style="margin-top:16px"><button class="btn alt" id="ptut">Rever o tutorial</button><button class="btn alt" id="pset">Ajustes</button></div>`}
 function openSheet(h){const sh=$('sheet');sh.innerHTML=`<div class="sheetbox" role="dialog" aria-modal="true">${h}</div>`;sh.hidden=false}
 function closeSheet(){$('sheet').hidden=true;$('sheet').innerHTML=''}
-const SETS=[['som','Sons','Sirene, alarmes, monitor e voz do paciente'],['mon','Bipes do monitor','Batimentos no ritmo da FC no SAMU'],['met','Metrônomo da RCP','Marca 110 compressões por minuto'],['vib','Vibração','Retorno tátil no celular'],['guia','Modo guiado do SAMU','Mostra o próximo passo e o que falta no XABCDE'],['urg','Urgências aleatórias','Interrompem a rotina do laboratório']];
+const SETS=[['som','Sons','Sirene, alarmes, monitor e voz do paciente'],['mon','Bipes do monitor','Batimentos no ritmo da FC no resgate'],['met','Metrônomo da RCP','Marca 110 compressões por minuto'],['vib','Vibração','Retorno tátil no celular'],['guia','Modo guiado do resgate','Mostra o próximo passo e o que falta no XABCDE'],['urg','Urgências aleatórias','Interrompem a rotina do laboratório']];
 function openSettings(){openSheet(`<h3>Ajustes</h3><p class="caption" style="margin:0 0 6px">Ficam salvos neste aparelho.</p>${SETS.map(([k,n,d])=>`<button class="tg" id="set-${k}" aria-pressed="${!!meta[k]}"><span>${n}<small>${d}</small></span><span class="sw"></span></button>`).join('')}<div class="go" style="margin-top:14px"><button class="btn" id="shclose">Fechar</button></div>`)}
 const TUT=[['lab','Laboratório','Escolha uma amostra na fila e siga as 7 etapas: receber, conferir, preparar, calibrar, analisar, validar e liberar o laudo.'],
- ['tr','Trauma · SAMU','Chegue à cena e siga o XABCDE. Toque nas abas X, A, B, C e D·E para ver as ações. Algumas pedem um toque no local do corpo.'],
+ ['tr','Trauma · Resgate','Chegue à cena e siga o XABCDE. Toque nas abas X, A, B, C e D·E para ver as ações. Algumas pedem um toque no local do corpo.'],
  ['prog','Suba de nível','Cada caso rende XP pela nota. Vá de Estagiário a Responsável técnico e desbloqueie conquistas.'],
  ['set','Do seu jeito','Em Ajustes você liga ou desliga sons, vibração, metrônomo da RCP e o modo guiado.']];
 const TICON={lab:$('nlab').querySelector('svg').outerHTML,tr:$('ntr').querySelector('svg').outerHTML,prog:$('nprog').querySelector('svg').outerHTML,set:$('hset').querySelector('svg').outerHTML};
@@ -1439,7 +1439,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden){meta.tut=1;saveMeta();closeSheet()}});
 document.addEventListener('pointerdown',e=>{if(tmode==='tr'&&e.target.closest('#tpush')){e.preventDefault();unlock();compress()}});
 
-/* ---------- SAMU: painel XABCDE, monitor fixo, RCP ---------- */
+/* ---------- Resgate: painel XABCDE, monitor fixo, RCP ---------- */
 const DIF={'TR-01':'Básico','TR-02':'Intermediário','TR-03':'Intermediário','TR-04':'Avançado','TR-05':'Avançado','TR-06':'Intermediário','TR-07':'Intermediário','TR-08':'Básico','TR-09':'Básico'};
 const LET=[['Cena','segurança'],['X','hemorragia'],['A','via aérea'],['B','respiração'],['C','circulação'],['D·E','neuro/exp.']];
 const ORDER=ACT.flatMap((g,gi)=>g.a.map(a=>[a[0],gi])).filter(a=>a[0]!=='regula').concat([['regula',0]]);

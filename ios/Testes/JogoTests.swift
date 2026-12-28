@@ -14,12 +14,10 @@ final class JogoTests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS[c] %@", texto)).firstMatch
     }
 
-    // Botões com aria-pressed, como os da barra de baixo, aparecem para o teste como interruptores.
+    // Aceita qualquer tipo de elemento: botões com aria-pressed, como os da barra de baixo,
+    // não aparecem para o teste como botões.
     private func botao(_ texto: String) -> XCUIElement {
-        let tipos: [XCUIElement.ElementType] = [.button, .switch, .toggle, .toggleButton]
-        return app.webViews.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS[c] %@ AND elementType IN %@", texto, tipos.map(\.rawValue)))
-            .firstMatch
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", texto)).firstMatch
     }
 
     private func tocar(_ texto: String) {

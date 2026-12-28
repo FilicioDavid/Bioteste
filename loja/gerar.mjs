@@ -12,9 +12,9 @@ const res = raiz + 'android/app/src/main/res/';
 // Placa de ágar-sangue com colônias formando um "B", em uma grade de 108 (medida do ícone adaptável).
 const ROXO = '#3d1d5c';
 const COLONIAS = [
-  [47, 40], [47, 47], [47, 54], [47, 61], [47, 68],
-  [54, 40], [54, 54], [54, 68],
-  [61, 47], [61, 61]
+  [46.5, 40], [46.5, 47], [46.5, 54], [46.5, 61], [46.5, 68],
+  [53.5, 40], [53.5, 54], [53.5, 68],
+  [60, 43.5], [60, 50.5], [61.5, 57.5], [61, 64.5]
 ];
 const circulos = [
   [54, 54, 30, '#ffffff'], [54, 54, 27, '#a3202c'],

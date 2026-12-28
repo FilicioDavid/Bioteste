@@ -9,6 +9,13 @@ final class JogoTests: XCTestCase {
         app.launch()
     }
 
+    override func tearDown() {
+        capturar("fim")
+    }
+
+    // O simulador do GitHub é lento e às vezes trava por vários segundos ao iniciar o som.
+    private let demora: TimeInterval = 90
+
     private func achar(_ texto: String) -> XCUIElement {
         app.webViews.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", texto)).firstMatch
@@ -22,7 +29,9 @@ final class JogoTests: XCTestCase {
 
     private func tocar(_ texto: String) {
         let b = botao(texto)
-        XCTAssertTrue(b.waitForExistence(timeout: 20), "Botão não encontrado: \(texto)")
+        XCTAssertTrue(b.waitForExistence(timeout: demora), "Botão não encontrado: \(texto)")
+        let livre = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: b)
+        XCTAssertEqual(XCTWaiter().wait(for: [livre], timeout: demora), .completed, "Botão coberto: \(texto)")
         b.tap()
     }
 
@@ -35,7 +44,7 @@ final class JogoTests: XCTestCase {
     }
 
     func testPercorrerJogo() {
-        XCTAssertTrue(botao("Pular").waitForExistence(timeout: 90), "O tutorial não abriu")
+        XCTAssertTrue(botao("Pular").waitForExistence(timeout: demora), "O tutorial não abriu")
         XCTAssertFalse(achar("Instale no iPhone").exists, "O aviso de instalação não deve aparecer no app")
         tocar("Pular")
         capturar("1-bancada")
@@ -46,9 +55,10 @@ final class JogoTests: XCTestCase {
         app.webViews.firstMatch.swipeDown()
 
         tocar("Chamar urgência agora")
-        XCTAssertTrue(botao("Assumir agora").waitForExistence(timeout: 10))
+        XCTAssertTrue(botao("Assumir agora").waitForExistence(timeout: demora))
         capturar("3-urgencia")
         tocar("Deixar na fila")
+        XCTAssertTrue(botao("Assumir agora").waitForNonExistence(timeout: demora), "O aviso de urgência não fechou")
 
         tocar("Resgate")
         capturar("4-trauma")
@@ -56,12 +66,12 @@ final class JogoTests: XCTestCase {
         // O progresso e os ajustes precisam sobreviver ao fechamento do app.
         app.terminate()
         app.launch()
-        XCTAssertTrue(botao("Resgate").waitForExistence(timeout: 60))
+        XCTAssertTrue(botao("Resgate").waitForExistence(timeout: demora))
         XCTAssertFalse(botao("Pular").exists, "O tutorial voltou: o progresso não foi salvo")
     }
 
     func testSobreEPrivacidade() {
-        if botao("Pular").waitForExistence(timeout: 60) { botao("Pular").tap() }
+        if botao("Pular").waitForExistence(timeout: 20) { tocar("Pular") }
         tocar("Sobre e privacidade")
         XCTAssertTrue(app.navigationBars["Sobre e privacidade"].waitForExistence(timeout: 10))
         capturar("9-sobre")

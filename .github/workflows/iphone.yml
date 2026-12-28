@@ -11,6 +11,11 @@ permissions:
 jobs:
   testar:
     if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        # Os dois tamanhos de tela pedidos pela App Store.
+        aparelho: [iPhone 17 Pro, iPhone 17 Pro Max]
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -23,26 +28,36 @@ jobs:
         run: |
           xcodebuild build-for-testing -project Bioteste.xcodeproj -scheme Bioteste \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
-      - name: Testar nos dois tamanhos de tela pedidos pela App Store
+      - name: Testar
         working-directory: ios
         run: |
-          falhou=0
-          for nome in "iPhone 17 Pro" "iPhone 17 Pro Max"; do
-            pasta=$(echo "$nome" | tr ' ' '-')
-            id=$(xcrun simctl create "Bioteste $pasta" "$nome")
-            xcrun simctl boot "$id"
-            xcrun simctl bootstatus "$id" -b
-            xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-            xcodebuild test-without-building -project Bioteste.xcodeproj -scheme Bioteste \
-              -destination "id=$id" -derivedDataPath build -resultBundlePath "build/$pasta.xcresult" || falhou=1
-            xcrun xcresulttool export attachments --path "build/$pasta.xcresult" --output-path "build/capturas/$pasta"
-            xcrun simctl shutdown "$id"
-          done
-          exit $falhou
+          id=$(xcrun simctl create Bioteste "${{ matrix.aparelho }}")
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcodebuild test-without-building -project Bioteste.xcodeproj -scheme Bioteste \
+            -destination "id=$id" -derivedDataPath build -resultBundlePath build/testes.xcresult
+      - name: Separar capturas
+        if: ${{ !cancelled() }}
+        working-directory: ios
+        run: |
+          xcrun xcresulttool export attachments --path build/testes.xcresult --output-path build/capturas
+          # Miniaturas no log, para conferir as telas sem baixar o arquivo.
+          python3 - <<'PY'
+          import base64, json, subprocess
+          for teste in json.load(open('build/capturas/manifest.json')):
+              for a in teste['attachments']:
+                  nome = a['exportedFileName']
+                  if not nome.lower().endswith(('.png', '.jpg', '.jpeg', '.heic')):
+                      continue
+                  subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '50', '--resampleWidth', '330',
+                                  'build/capturas/' + nome, '--out', 'build/mini.jpg'], check=True, capture_output=True)
+                  print('MINIATURA', a['suggestedHumanReadableName'].replace(' ', '-'), base64.b64encode(open('build/mini.jpg', 'rb').read()).decode())
+          PY
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
-          name: capturas
+          name: capturas ${{ matrix.aparelho }}
           path: ios/build/capturas
 
   # Envio à App Store Connect: só roda à mão, na aba Actions. Os segredos estão descritos em ios/README.md.

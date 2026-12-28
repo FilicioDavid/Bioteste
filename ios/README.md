@@ -5,7 +5,7 @@ a cada geração, então não há cópia dele aqui. O app acrescenta vibração,
 "Sobre e privacidade". Exige iOS 17.5 ou mais novo, porque o jogo usa cores `light-dark()`.
 
 Não é preciso ter Mac: o workflow "App iPhone" (`.github/workflows/iphone.yml`) gera tudo em um Mac do GitHub.
-Em cada pull request ele testa o app no simulador e guarda as capturas de tela no arquivo `capturas`.
+Em cada pull request ele testa o app no simulador e guarda as capturas de tela nos arquivos `capturas`.
 
 ## Preparar o primeiro envio
 

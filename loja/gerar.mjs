@@ -78,18 +78,23 @@ const TELAS = [
 ];
 const cenas = [
   ['1-bancada', async p => {}],
-  ['2-etapas', async p => p.locator('.steps').first().evaluate(e => e.scrollIntoView({ block: 'start' }))],
-  ['3-urgencia', async p => { await p.evaluate(() => scrollTo(0, 0)); await p.getByRole('button', { name: 'Chamar urgência agora' }).click(); }],
-  ['4-trauma', async p => { await p.reload(); await p.addStyleTag({ url: fontes }); await p.click('#mtr'); }],
-  ['5-atendimento', async p => { await p.getByRole('button', { name: 'Chegar à cena' }).click(); await p.locator('#tcase').evaluate(e => e.scrollIntoView({ block: 'start' })); }]
+  ['2-etapas', async p => p.locator('.steps').first().evaluate(e => scrollTo(0, e.getBoundingClientRect().top + scrollY - 90))],
+  ['3-urgencia', async p => { await p.evaluate(() => scrollTo(0, 0)); await p.click('#urgnow'); }],
+  ['4-trauma', async p => { await abrir(p); await p.click('#mtr:visible, #ntr:visible'); }],
+  ['5-atendimento', async p => { await p.click('#tstart'); await p.waitForTimeout(1500); }]
 ];
+async function abrir(p) {
+  // O tutorial da primeira visita cobriria as capturas.
+  await p.goto(pathToFileURL(raiz + 'index.html').href);
+  await p.keyboard.press('Escape');
+  await p.addStyleTag({ url: fontes });
+  await p.evaluate(() => document.fonts.ready);
+}
 for (const t of TELAS) {
   const c = await navegador.newContext({ viewport: t.viewport, deviceScaleFactor: t.escala, hasTouch: true, isMobile: true, colorScheme: 'light', reducedMotion: 'reduce' });
   const p = await c.newPage();
   await p.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: '' }));
-  await p.goto(pathToFileURL(raiz + 'index.html').href);
-  await p.addStyleTag({ url: fontes });
-  await p.evaluate(() => document.fonts.ready);
+  await abrir(p);
   for (const [nome, preparar] of cenas) {
     await preparar(p);
     await p.waitForTimeout(400);

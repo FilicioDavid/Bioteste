@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Sem permissão de internet: o jogo inteiro vai dentro do app. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <queries>
         <intent>

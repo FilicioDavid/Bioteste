@@ -26,7 +26,7 @@ jobs:
       - name: Testar nos dois tamanhos de tela pedidos pela App Store
         working-directory: ios
         run: |
-          xcrun simctl list devices available | grep iPhone
+          falhou=0
           for nome in "iPhone 17 Pro" "iPhone 17 Pro Max"; do
             pasta=$(echo "$nome" | tr ' ' '-')
             id=$(xcrun simctl create "Bioteste $pasta" "$nome")
@@ -34,10 +34,11 @@ jobs:
             xcrun simctl bootstatus "$id" -b
             xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
             xcodebuild test-without-building -project Bioteste.xcodeproj -scheme Bioteste \
-              -destination "id=$id" -derivedDataPath build -resultBundlePath "build/$pasta.xcresult"
+              -destination "id=$id" -derivedDataPath build -resultBundlePath "build/$pasta.xcresult" || falhou=1
             xcrun xcresulttool export attachments --path "build/$pasta.xcresult" --output-path "build/capturas/$pasta"
             xcrun simctl shutdown "$id"
           done
+          exit $falhou
       - uses: actions/upload-artifact@v4
         if: always()
         with:
